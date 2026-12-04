@@ -1,0 +1,81 @@
+---
+const brands = [
+  { id: 'all', name: 'Todas', sub: 'las marcas', mark: '' },
+  { id: 'Toyota', name: 'Toyota', sub: '', mark: 'TOYOTA' },
+  { id: 'Chevrolet', name: 'Chevrolet', sub: '', mark: 'CHEVROLET' },
+  { id: 'Hyundai', name: 'Hyundai', sub: '', mark: 'HYUNDAI' },
+  { id: 'BMW', name: 'BMW', sub: '', mark: 'BMW' },
+  { id: 'MG', name: 'MG', sub: '', mark: 'MG' },
+  { id: 'RAM', name: 'RAM', sub: '', mark: 'RAM' },
+  { id: 'Suzuki', name: 'Suzuki', sub: '', mark: 'SUZUKI' },
+];
+---
+
+<section class="bg-surface-100 border-b border-line py-5" aria-label="Filtrar por marca">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1" id="brand-bar-list">
+      {
+        brands.map((brand, idx) => (
+          <button
+            type="button"
+            data-brand-tile={brand.id}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class:list={[
+              'brand-tile group shrink-0 flex flex-col items-center justify-center rounded-[12px] border px-4 py-3 min-w-[104px] sm:min-w-[118px] h-[72px] transition-all cursor-pointer',
+              idx === 0
+                ? 'border-brand-red bg-surface-100 text-brand-red'
+                : 'border-line bg-surface-100 text-muted hover:border-ink/40 hover:text-ink',
+            ]}
+          >
+            {brand.id === 'all' ? (
+              <>
+                <span class="text-xs font-bold leading-tight">Todas</span>
+                <span class="text-[11px] leading-tight mt-0.5 opacity-85">las marcas</span>
+              </>
+            ) : (
+              <>
+                <span class="font-display font-bold text-lg tracking-[0.06em] leading-none text-ink/60 group-hover:text-ink transition-colors brand-mark">
+                  {brand.mark}
+                </span>
+                <span class="text-[11px] mt-1.5 text-muted group-hover:text-ink transition-colors">{brand.name}</span>
+              </>
+            )}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  function setupBrandBar() {
+    const tiles = document.querySelectorAll<HTMLButtonElement>('[data-brand-tile]');
+    if (tiles.length === 0) return;
+
+    const highlightTile = (selectedBrand: string) => {
+      tiles.forEach((tile) => {
+        const isActive = (tile.dataset.brandTile || 'all') === selectedBrand;
+        tile.setAttribute('aria-pressed', String(isActive));
+        tile.className = isActive
+          ? 'brand-tile group shrink-0 flex flex-col items-center justify-center rounded-[12px] border-2 border-brand-red bg-surface-100 text-brand-red px-4 py-3 min-w-[104px] sm:min-w-[118px] h-[72px] transition-all cursor-pointer'
+          : 'brand-tile group shrink-0 flex flex-col items-center justify-center rounded-[12px] border border-line bg-surface-100 text-muted hover:border-ink/40 hover:text-ink px-4 py-3 min-w-[104px] sm:min-w-[118px] h-[72px] transition-all cursor-pointer';
+      });
+    };
+
+    tiles.forEach((tile) => {
+      tile.addEventListener('click', () => {
+        const brand = tile.dataset.brandTile || 'all';
+        highlightTile(brand);
+        window.dispatchEvent(new CustomEvent('rojas:apply-filter', { detail: { brand, scroll: true } }));
+      });
+    });
+
+    window.addEventListener('rojas:brand-changed', (ev: Event) => {
+      const detail = (ev as CustomEvent).detail;
+      if (detail?.brand) highlightTile(detail.brand);
+    });
+  }
+
+  document.addEventListener('astro:page-load', setupBrandBar);
+  setupBrandBar();
+</script>

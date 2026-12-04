@@ -1,27 +1,55 @@
 @import "tailwindcss";
 
-@theme {
-  --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+/* =========================================================
+   ROJAS AUTOMOTRIZ — OFFICIAL DESIGN SYSTEM TOKENS
+   Source: diseño/Rojas Automotriz/tokens.css
+   ========================================================= */
+:root,
+[data-theme="light"] {
+  --brand-red: #c8102e;
+  --brand-red-dark: #9e0b22;
+  --ink: #16181d;
+  --graphite: #2a2e35;
+  --muted: #5b6170;
+  --line: #e2e3e7;
+  --surface-100: #ffffff;
+  --surface-200: #f4f4f5;
+  --whatsapp: #25d366;
 
-  --color-obsidian: #0a0b0d;
-  --color-carbon: #131519;
-  --color-steel: #1c2026;
-  --color-alabaster: #f4f1ea;
-  --color-sand: #e7e2d7;
-  --color-ink: #111317;
-  --color-muted: #646b75;
-  --color-copper: #d94e28;
-  --color-copper-hot: #ef5e35;
-  --color-emerald-sync: #10b981;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-12: 48px;
+  --space-20: 80px;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@theme {
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  --color-brand-red: #c8102e;
+  --color-brand-red-dark: #9e0b22;
+  --color-ink: #16181d;
+  --color-graphite: #2a2e35;
+  --color-muted: #5b6170;
+  --color-line: #e2e3e7;
+  --color-surface-100: #ffffff;
+  --color-surface-200: #f4f4f5;
+  --color-whatsapp: #25d366;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--color-obsidian);
-    color: var(--color-alabaster);
+    background-color: var(--surface-100);
+    color: var(--ink);
     font-family: var(--font-sans);
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
@@ -36,19 +64,75 @@
 
   body {
     overflow-x: clip;
+    background-color: var(--surface-100);
+    color: var(--ink);
   }
 
   ::selection {
-    background-color: var(--color-copper);
-    color: #fff;
+    background-color: var(--brand-red);
+    color: var(--surface-100);
   }
+}
+
+/* Official Type Scale Utilities */
+.ds-display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 6.2vw, 72px);
+  line-height: 0.94;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.ds-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 3.8vw, 44px);
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.ds-h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.ds-price {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-card-title {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.ds-body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+
+.ds-small {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
 }
 
 /* =========================================================
    MODERN WEB GUIDANCE: SCROLL-DRIVEN ANIMATIONS + FALLBACK
    ========================================================= */
-
-/* Top Reading / Telemetry Progress Bar */
 .scroll-progress-bar {
   position: fixed;
   top: 0;
@@ -56,7 +140,7 @@
   right: 0;
   height: 3px;
   z-index: 60;
-  background: linear-gradient(90deg, #d94e28 0%, #f59e0b 65%, #10b981 100%);
+  background-color: var(--brand-red);
   transform-origin: 0% 50%;
   transform: scaleX(0);
   pointer-events: none;
@@ -80,7 +164,6 @@
   }
 }
 
-/* Scroll Entry Reveal Animations (CSS Scroll-Driven with IO fallback) */
 .reveal-on-scroll {
   opacity: 1;
   transform: translateY(0);
@@ -88,30 +171,29 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes rojas-card-reveal {
+    @keyframes rojas-reveal {
       from {
         opacity: 0;
-        transform: translateY(32px) scale(0.98);
+        transform: translateY(24px);
       }
       to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
       }
     }
 
     .reveal-on-scroll {
-      animation: rojas-card-reveal auto cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: rojas-reveal auto cubic-bezier(0.22, 1, 0.36, 1) both;
       animation-timeline: view();
-      animation-range: entry 4% cover 24%;
+      animation-range: entry 4% cover 22%;
     }
   }
 
-  /* Fallback classes toggled by IntersectionObserver when CSS scroll-driven is unsupported */
   html.no-sda .reveal-on-scroll {
     opacity: 0;
-    transform: translateY(28px);
-    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateY(24px);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   html.no-sda .reveal-on-scroll.is-visible {
@@ -120,7 +202,7 @@
   }
 }
 
-/* Parallax depth layer driven by named view-timeline */
+/* Subtle Hero Parallax on Scroll */
 .parallax-stage {
   overflow: clip;
 }
@@ -128,90 +210,48 @@
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     .parallax-stage {
-      view-timeline: --parallax-stage block;
+      view-timeline: --hero-parallax block;
     }
 
-    @keyframes rojas-parallax-shift {
+    @keyframes rojas-hero-shift {
       from {
-        transform: translateY(-7%) scale(1.09);
+        transform: translateY(-4%) scale(1.06);
       }
       to {
-        transform: translateY(7%) scale(1.09);
+        transform: translateY(6%) scale(1.06);
       }
     }
 
     .parallax-media {
-      animation: rojas-parallax-shift auto linear both;
-      animation-timeline: --parallax-stage;
+      animation: rojas-hero-shift auto linear both;
+      animation-timeline: --hero-parallax;
       animation-range: entry 0% exit 100%;
     }
   }
 }
 
-/* Subtle Film Grain Texture for Showroom Hero & Dark Sections */
-.bg-noise {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
-  background-size: 24px 24px;
-}
-
-/* Architectural Grid Lines */
-.bg-arch-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-/* Live Sync Pulse Indicator */
-@keyframes sync-ping {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.9;
-  }
-  75%,
-  100% {
-    transform: scale(2.1);
-    opacity: 0;
-  }
-}
-
-.sync-dot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background-color: currentColor;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .sync-dot::after {
-    animation: sync-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
-  }
-}
-
 /* =========================================================
    MODERN WEB GUIDANCE: TOP-LAYER <dialog> ANIMATION
-   Uses @starting-style, overlay, transition-behavior: allow-discrete
    ========================================================= */
 dialog.rojas-modal {
   margin: auto;
   padding: 0;
   border: 0;
   background: transparent;
-  max-width: min(960px, calc(100vw - 2rem));
+  max-width: min(920px, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   width: 100%;
-  color: var(--color-alabaster);
+  color: var(--ink);
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.28s;
+  transition-duration: 0.25s;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   transition-behavior: allow-discrete;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   dialog.rojas-modal {
-    transform: translateY(18px) scale(0.97);
+    transform: translateY(14px) scale(0.98);
   }
 }
 
@@ -226,26 +266,26 @@ dialog.rojas-modal[open]:where(:not([data-closing])) {
     transform: translateY(0) scale(1);
 
     @starting-style {
-      transform: translateY(18px) scale(0.97);
+      transform: translateY(14px) scale(0.98);
     }
   }
 }
 
 dialog.rojas-modal::backdrop {
-  background-color: rgba(6, 7, 9, 0);
+  background-color: rgba(22, 24, 29, 0);
   backdrop-filter: blur(0px);
   transition-property: background-color, backdrop-filter, display, overlay;
-  transition-duration: 0.28s;
+  transition-duration: 0.25s;
   transition-timing-function: ease-out;
   transition-behavior: allow-discrete;
 }
 
 dialog.rojas-modal[open]:where(:not([data-closing]))::backdrop {
-  background-color: rgba(6, 7, 9, 0.78);
-  backdrop-filter: blur(8px);
+  background-color: rgba(22, 24, 29, 0.7);
+  backdrop-filter: blur(4px);
 
   @starting-style {
-    background-color: rgba(6, 7, 9, 0);
+    background-color: rgba(22, 24, 29, 0);
     backdrop-filter: blur(0px);
   }
 }
@@ -257,53 +297,32 @@ dialog.rojas-modal[open]:where(:not([data-closing]))::backdrop {
   }
 }
 
-/* Custom Range Slider Styling */
+/* Custom Range Slider for Simulator */
 input[type="range"].rojas-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--line);
   outline: none;
 }
 
 input[type="range"].rojas-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 999px;
-  background: var(--color-copper);
-  border: 3px solid var(--color-alabaster);
+  background: var(--brand-red);
+  border: 3px solid var(--surface-100);
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(217, 78, 40, 0.45);
-  transition: transform 0.15s ease;
+  box-shadow: 0 2px 8px rgba(22, 24, 29, 0.25);
 }
 
-input[type="range"].rojas-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
+/* Hide scrollbars cleanly for horizontal brand bar on mobile */
+.no-scrollbar {
+  scrollbar-width: none;
 }
-
-/* Subtle horizontal marquee with pause support */
-@keyframes marquee-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .marquee-track[data-playing="true"] {
-    animation: marquee-scroll 34s linear infinite;
-  }
-  .marquee-track[data-playing="true"]:hover {
-    animation-play-state: paused;
-  }
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

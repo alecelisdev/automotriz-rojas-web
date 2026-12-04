@@ -1,0 +1,52 @@
+---
+import { Car, Navigation, KeyRound } from 'lucide-astro';
+
+const steps = [
+  {
+    num: '1',
+    title: 'Elige tu auto',
+    desc: 'Encuentra el que va contigo y escríbenos para conocer todos los detalles.',
+    icon: 'car',
+  },
+  {
+    num: '2',
+    title: 'Visítanos y pruébalo',
+    desc: 'Ven a Bollenar, conoce tu auto y tómate el tiempo para decidir.',
+    icon: 'visit',
+  },
+  {
+    num: '3',
+    title: 'Llévatelo',
+    desc: 'Te acompañamos con los trámites para que disfrutes tu próximo auto.',
+    icon: 'key',
+  },
+];
+---
+
+<section class="bg-surface-100 text-ink py-14 sm:py-20 border-t border-line">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-xl mx-auto space-y-2">
+      <h2 class="ds-h1 text-ink">Compra en 3 pasos</h2>
+      <p class="ds-small text-muted">Sin vueltas. Te acompañamos de principio a fin.</p>
+    </div>
+
+    <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10">
+      {
+        steps.map((step) => (
+          <div class="reveal-on-scroll text-center flex flex-col items-center">
+            <div class="relative inline-flex h-14 w-14 items-center justify-center rounded-full bg-surface-200 text-ink">
+              {step.icon === 'car' && <Car class="w-6 h-6 stroke-[1.5]" />}
+              {step.icon === 'visit' && <Navigation class="w-6 h-6 stroke-[1.5]" />}
+              {step.icon === 'key' && <KeyRound class="w-6 h-6 stroke-[1.5]" />}
+              <span class="absolute -top-1 -right-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-ink text-surface-100 text-xs font-bold">
+                {step.num}
+              </span>
+            </div>
+            <h3 class="mt-4 ds-card-title text-ink">{step.title}</h3>
+            <p class="mt-1.5 ds-small text-muted max-w-[260px]">{step.desc}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

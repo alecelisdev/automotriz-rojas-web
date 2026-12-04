@@ -20,6 +20,9 @@ pnpm-debug.log*
 # vercel
 .vercel
 
+# local design reference assets
+diseño/
+
 # macOS-specific files
 .DS_Store
 .env*

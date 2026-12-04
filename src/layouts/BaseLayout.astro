@@ -9,32 +9,31 @@ interface Props {
 }
 
 const {
-  title = `${DEALERSHIP.name} | Catálogo Certificado & Showroom Melipilla`,
-  description = `${DEALERSHIP.tagline}. Sincronizado con Chileautos (${DEALERSHIP.sellerId}), Yapo.cl e Instagram ${DEALERSHIP.links.instagramHandle}.`,
+  title = `${DEALERSHIP.shortName} | Compra y Venta de Vehículos en Bollenar, Melipilla`,
+  description = 'Autos seleccionados y revisados en Bollenar, a minutos de Melipilla. Catálogo sincronizado con Chileautos, Yapo.cl e Instagram.',
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="es-CL">
+<html lang="es-CL" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0a0b0d" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#16181d" />
+    <link rel="icon" type="image/png" href="/images/rojas-logo.png" />
     <title>{title}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
     <ClientRouter />
 
     <script is:inline>
-      // Progressive enhancement flag for Scroll-Driven Animations fallback
       (function () {
         const supportsSDA =
           typeof CSS !== 'undefined' &&
@@ -45,14 +44,13 @@ const {
       })();
     </script>
   </head>
-  <body class="bg-obsidian text-alabaster antialiased selection:bg-copper selection:text-white">
-    <!-- Pure CSS Scroll-Driven Telemetry Progress Bar -->
+  <body class="bg-surface-100 text-ink antialiased">
+    <!-- Pure CSS Scroll-Driven Progress Bar -->
     <div class="scroll-progress-bar" aria-hidden="true"></div>
 
     <slot />
 
     <script>
-      // IntersectionObserver fallback for browsers without native CSS Scroll-Driven Animations
       function initScrollFallbacks() {
         const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const supportsSDA =
@@ -70,12 +68,11 @@ const {
                 }
               }
             },
-            { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+            { threshold: 0.1, rootMargin: '0px 0px -32px 0px' }
           );
           reveals.forEach((el) => observer.observe(el));
         }
 
-        // Scroll progress fallback when animation-timeline: scroll() is unsupported
         const supportsScrollTimeline =
           typeof CSS !== 'undefined' && CSS.supports('animation-timeline: scroll()');
         const bar = document.querySelector<HTMLElement>('.scroll-progress-bar');

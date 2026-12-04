@@ -1,8 +1,9 @@
 export const DEALERSHIP = {
-  name: 'Comercial Automotriz Rojas',
-  shortName: 'Automotriz Rojas',
-  monogram: 'AR',
-  tagline: 'Selección certificada de camionetas 4x4, SUV y seminuevos en Melipilla',
+  name: 'Rojas Automotriz',
+  shortName: 'Rojas Automotriz',
+  subtitle: 'Compra y venta de vehículos',
+  monogram: 'RA',
+  tagline: 'Autos seleccionados en Bollenar, a minutos de Melipilla',
   city: 'Melipilla',
   sector: 'Bollenar',
   region: 'Región Metropolitana, Chile',
@@ -10,11 +11,10 @@ export const DEALERSHIP = {
   phoneDisplay: '+56 9 3331 8215',
   phoneSecondary: '+56 9 6421 7914',
   whatsappNumber: '56933318215',
-  email: 'ventas@automotrizrojas.cl',
+  email: 'ventas@rojasautomotriz.cl',
   hours: [
-    { days: 'Lunes a Viernes', time: '09:00 – 18:00 hrs' },
-    { days: 'Sábados', time: '09:00 – 13:00 hrs' },
-    { days: 'Domingos y Festivos', time: 'Previa cita WhatsApp' },
+    { days: 'Lunes a viernes', time: '9:00 a 18:30' },
+    { days: 'Sábado', time: '9:00 a 14:00' },
   ],
   sellerId: 'CL-SELLER-2744',
   links: {

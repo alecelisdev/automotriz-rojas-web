@@ -4,16 +4,15 @@ import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
-  CheckCircle2,
-  Phone,
-  ShieldCheck,
-  Gauge,
   Calendar,
+  Check,
   Cog,
   Fuel,
+  Gauge,
   MapPin,
-  Radio,
+  MessageCircle,
   Share2,
 } from 'lucide-astro';
 import { VEHICLES, type Vehicle } from '../../data/vehicles';
@@ -35,280 +34,257 @@ const cuota48 = estimateMonthlyPayment(vehicle.financingPrice, 0.25, 48);
 const pie25 = Math.round((vehicle.financingPrice * 0.25) / 1000) * 1000;
 const related = VEHICLES.filter((v) => v.id !== vehicle.id).slice(0, 3);
 
-const waReserve = buildWhatsAppUrl(
-  `Hola Comercial Automotriz Rojas, quiero consultar disponibilidad y coordinar prueba de manejo para el ${vehicle.brand} ${vehicle.model} ${vehicle.year} (${vehicle.version}) publicado en ${formatCLP(vehicle.price)}.`
+const waInterest = buildWhatsAppUrl(
+  `Hola, me interesa el ${vehicle.brand} ${vehicle.model} ${vehicle.year} publicado en su web.`
 );
-const waCredit = buildWhatsAppUrl(
-  `Hola Comercial Automotriz Rojas, quiero evaluar financiamiento para el ${vehicle.brand} ${vehicle.model} ${vehicle.year} (precio crédito ${formatCLP(vehicle.financingPrice)}, pie aprox. ${formatCLP(pie25)}).`
+const waVisit = buildWhatsAppUrl(
+  `Hola Rojas Automotriz, quiero agendar una visita en Bollenar para ver el ${vehicle.brand} ${vehicle.model} ${vehicle.year}.`
 );
 ---
 
 <BaseLayout
   title={`${vehicle.brand} ${vehicle.model} ${vehicle.year} | ${DEALERSHIP.name}`}
-  description={`${vehicle.brand} ${vehicle.model} ${vehicle.year} ${vehicle.version} con ${formatKm(vehicle.km)} en ${formatCLP(vehicle.price)}. Disponible en Melipilla y sincronizado en Chileautos (${DEALERSHIP.sellerId}).`}
+  description={`${vehicle.brand} ${vehicle.model} ${vehicle.year} ${vehicle.version} · ${formatKm(vehicle.km)} · ${formatCLP(vehicle.price)} en Bollenar, Melipilla.`}
 >
   <Navbar />
 
-  <main class="pt-24 sm:pt-28 pb-20 bg-obsidian text-alabaster min-h-screen">
+  <main class="bg-surface-200 text-ink py-8 sm:py-12 min-h-screen">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <!-- Breadcrumb -->
-      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-6">
         <a
           href="/#catalogo"
-          class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-white/65 hover:text-white transition-colors"
+          class="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-ink transition-colors"
         >
-          <ArrowLeft class="w-4 h-4 text-copper" />
+          <ArrowLeft class="w-4 h-4 stroke-[1.75]" />
           <span>Volver al catálogo</span>
         </a>
-        <div class="flex items-center gap-2 font-mono text-xs text-white/55">
-          <span>ID {vehicle.id}</span>
-          <span>·</span>
-          <span class="text-emerald-400">Disponible en Melipilla</span>
-        </div>
+        <span class="text-xs text-muted">
+          Bollenar, Melipilla · Código {vehicle.id}
+        </span>
       </div>
 
-      <!-- Hero Split -->
-      <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        <!-- Left Photo & Specs -->
+      <!-- Main 2-Column Vehicle Detail -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <!-- Left Gallery & Specs -->
         <div class="lg:col-span-7 space-y-6">
-          <div class="relative rounded-3xl overflow-hidden border border-white/15 bg-carbon aspect-[16/10] shadow-2xl">
-            <img
-              src={vehicle.image}
-              alt={`${vehicle.brand} ${vehicle.model} ${vehicle.year} ${vehicle.version}`}
-              class="h-full w-full object-cover"
-            />
-            <div class="absolute top-4 left-4 flex flex-wrap gap-2">
-              {
-                vehicle.badge && (
-                  <span class="rounded-full bg-obsidian/85 backdrop-blur-md border border-white/15 px-3.5 py-1 text-xs font-mono uppercase tracking-wider text-white">
-                    {vehicle.badge}
-                  </span>
-                )
-              }
-              <span class="rounded-full bg-copper px-3 py-1 text-xs font-mono font-bold text-white">
-                Año {vehicle.year}
+          <!-- 16:9 Gallery Stage (per Design System README) -->
+          <div class="rounded-[12px] overflow-hidden border border-line bg-surface-100">
+            <div class="relative aspect-[16/9] bg-ink">
+              <img
+                src={vehicle.image}
+                alt={`${vehicle.brand} ${vehicle.model} ${vehicle.year} ${vehicle.version}`}
+                class="h-full w-full object-cover"
+              />
+              <span class="absolute top-4 left-4 rounded-[6px] bg-surface-100/95 border border-line px-3 py-1 text-xs font-semibold text-ink">
+                {vehicle.owners === 1 ? 'Único dueño' : vehicle.badge || 'Disponible'}
               </span>
             </div>
           </div>
 
-          <!-- Technical Specs Grid -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="rounded-2xl bg-carbon border border-white/10 p-4">
-              <Gauge class="w-4 h-4 text-copper mb-2" />
-              <div class="font-mono text-[10px] uppercase tracking-wider text-white/50">Kilometraje</div>
-              <div class="font-mono font-semibold text-sm text-white mt-0.5">{formatKm(vehicle.km)}</div>
-            </div>
-            <div class="rounded-2xl bg-carbon border border-white/10 p-4">
-              <Cog class="w-4 h-4 text-copper mb-2" />
-              <div class="font-mono text-[10px] uppercase tracking-wider text-white/50">Transmisión</div>
-              <div class="font-semibold text-sm text-white mt-0.5">{vehicle.transmission}</div>
-            </div>
-            <div class="rounded-2xl bg-carbon border border-white/10 p-4">
-              <Fuel class="w-4 h-4 text-copper mb-2" />
-              <div class="font-mono text-[10px] uppercase tracking-wider text-white/50">Combustible</div>
-              <div class="font-semibold text-sm text-white mt-0.5">{vehicle.fuel} · {vehicle.traction}</div>
-            </div>
-            <div class="rounded-2xl bg-carbon border border-white/10 p-4">
-              <Calendar class="w-4 h-4 text-copper mb-2" />
-              <div class="font-mono text-[10px] uppercase tracking-wider text-white/50">Dueños</div>
-              <div class="font-semibold text-sm text-white mt-0.5">
-                {vehicle.owners === 1 ? 'Único dueño' : `${vehicle.owners} dueños`}
+          <!-- Technical Specs Table -->
+          <div class="rounded-[12px] border border-line bg-surface-100 p-5 sm:p-6 space-y-5">
+            <h2 class="ds-h2 text-ink">Especificaciones</h2>
+
+            <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-5 border-b border-line">
+              <div class="space-y-1">
+                <dt class="inline-flex items-center gap-1.5 text-xs text-muted">
+                  <Calendar class="w-3.5 h-3.5 stroke-[1.5]" /> Año
+                </dt>
+                <dd class="text-sm font-semibold text-ink">{vehicle.year}</dd>
               </div>
-            </div>
-          </div>
+              <div class="space-y-1">
+                <dt class="inline-flex items-center gap-1.5 text-xs text-muted">
+                  <Gauge class="w-3.5 h-3.5 stroke-[1.5]" /> Kilometraje
+                </dt>
+                <dd class="text-sm font-semibold text-ink">{formatKm(vehicle.km)}</dd>
+              </div>
+              <div class="space-y-1">
+                <dt class="inline-flex items-center gap-1.5 text-xs text-muted">
+                  <Fuel class="w-3.5 h-3.5 stroke-[1.5]" /> Combustible
+                </dt>
+                <dd class="text-sm font-semibold text-ink">{vehicle.fuel}</dd>
+              </div>
+              <div class="space-y-1">
+                <dt class="inline-flex items-center gap-1.5 text-xs text-muted">
+                  <Cog class="w-3.5 h-3.5 stroke-[1.5]" /> Transmisión
+                </dt>
+                <dd class="text-sm font-semibold text-ink">{vehicle.transmission}</dd>
+              </div>
+            </dl>
 
-          <!-- Editorial Description & Highlights -->
-          <div class="rounded-3xl bg-carbon border border-white/10 p-6 sm:p-8 space-y-6">
-            <div>
-              <h2 class="font-display font-bold text-xl text-white">Resumen de la unidad</h2>
-              <p class="mt-3 text-sm sm:text-base text-white/75 leading-relaxed">{vehicle.description}</p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-white/10">
-              {
-                vehicle.highlights.map((item) => (
-                  <div class="flex items-start gap-2.5 text-sm text-white/85">
-                    <CheckCircle2 class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </div>
-                ))
-              }
-            </div>
-
-            <div class="pt-4 border-t border-white/10 grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+            <dl class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
               <div>
-                <div class="font-mono uppercase text-white/45">Motorización</div>
-                <div class="text-white/90 font-medium mt-1">{vehicle.engine}</div>
+                <dt class="text-xs text-muted">Motor</dt>
+                <dd class="font-medium text-ink mt-0.5">{vehicle.engine}</dd>
               </div>
               <div>
-                <div class="font-mono uppercase text-white/45">Color Exterior</div>
-                <div class="text-white/90 font-medium mt-1">{vehicle.color}</div>
+                <dt class="text-xs text-muted">Tracción</dt>
+                <dd class="font-medium text-ink mt-0.5">{vehicle.traction}</dd>
               </div>
               <div>
-                <div class="font-mono uppercase text-white/45">Ubicación Física</div>
-                <div class="text-white/90 font-medium mt-1 flex items-center gap-1">
-                  <MapPin class="w-3.5 h-3.5 text-copper" />
-                  Melipilla, RM
-                </div>
+                <dt class="text-xs text-muted">Color</dt>
+                <dd class="font-medium text-ink mt-0.5">{vehicle.color}</dd>
               </div>
+              <div>
+                <dt class="text-xs text-muted">Carrocería</dt>
+                <dd class="font-medium text-ink mt-0.5">{vehicle.category}</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-muted">Dueños</dt>
+                <dd class="font-medium text-ink mt-0.5">
+                  {vehicle.owners === 1 ? 'Único dueño' : `${vehicle.owners} dueños`}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-xs text-muted">Ubicación</dt>
+                <dd class="font-medium text-ink mt-0.5">Bollenar, Melipilla</dd>
+              </div>
+            </dl>
+
+            <div class="pt-5 border-t border-line space-y-3">
+              <h3 class="ds-card-title text-ink">Descripción</h3>
+              <p class="ds-small text-muted leading-relaxed">{vehicle.description}</p>
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+                {
+                  vehicle.highlights.map((item) => (
+                    <li class="flex items-start gap-2 text-xs sm:text-sm text-ink">
+                      <Check class="w-4 h-4 text-brand-red stroke-[2] shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))
+                }
+              </ul>
             </div>
           </div>
         </div>
 
-        <!-- Right Sticky Deal & Omnichannel Sync Card -->
+        <!-- Right Sticky Summary & Actions -->
         <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
-          <div class="rounded-3xl bg-carbon border border-white/15 p-6 sm:p-7 shadow-2xl space-y-6">
+          <div class="rounded-[12px] border border-line bg-surface-100 p-6 space-y-5">
             <div>
-              <div class="font-mono text-xs uppercase tracking-[0.2em] text-copper">
-                {vehicle.brand} · {vehicle.category}
-              </div>
-              <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-1 leading-tight">
+              <div class="text-xs font-semibold uppercase tracking-[0.1em] text-muted">{vehicle.brand}</div>
+              <h1 class="ds-h1 text-ink mt-0.5">
                 {vehicle.brand} {vehicle.model} {vehicle.year}
               </h1>
-              <p class="text-sm text-white/65 mt-1">{vehicle.version}</p>
+              <p class="ds-small text-muted mt-1">{vehicle.version}</p>
             </div>
 
-            <!-- Pricing -->
-            <div class="rounded-2xl bg-obsidian border border-white/10 p-5 space-y-3">
-              <div class="flex items-baseline justify-between gap-2">
-                <span class="font-mono text-xs uppercase tracking-wider text-white/55">Precio Contado</span>
-                <span class="font-sans tabular-nums font-extrabold text-3xl text-white">{formatCLP(vehicle.price)}</span>
+            <!-- Price Block (Always in brand-red + Barlow Condensed) -->
+            <div class="pt-4 border-t border-line">
+              <div class="font-display font-bold text-4xl text-brand-red tabular-nums">
+                {formatCLP(vehicle.price)}
               </div>
-              <div class="flex items-baseline justify-between gap-2 pt-3 border-t border-white/10">
-                <span class="font-mono text-xs uppercase tracking-wider text-copper">Precio con Crédito</span>
-                <span class="font-sans tabular-nums font-bold text-xl text-copper">{formatCLP(vehicle.financingPrice)}</span>
-              </div>
-              <div class="text-xs font-mono text-emerald-400">
-                Referencia: 25% pie ({formatCLP(pie25)}) · 48 cuotas aprox. de {formatCLP(cuota48)}/mes
-              </div>
+              <p class="ds-small text-muted mt-1">
+                Con financiamiento: <strong class="text-ink">{formatCLP(vehicle.financingPrice)}</strong> · Cuota referencial desde {formatCLP(cuota48)}/mes (pie 25%: {formatCLP(pie25)})
+              </p>
             </div>
 
-            <!-- Primary CTAs -->
-            <div class="space-y-3">
+            <!-- CTAs (Official Token Rules: --whatsapp with --ink text; 1 primary brand-red button) -->
+            <div class="space-y-2.5 pt-1">
               <a
-                href={waReserve}
+                href={waInterest}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-copper hover:bg-copper-hot px-5 py-4 text-sm sm:text-base font-bold text-white transition-all shadow-lg shadow-copper/25"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-whatsapp hover:brightness-95 px-6 py-3 text-sm font-semibold text-ink transition-all"
               >
-                <Phone class="w-4 h-4" />
-                <span>Reservar / Agendar Prueba</span>
-                <ArrowUpRight class="w-4 h-4" />
+                <MessageCircle class="w-4 h-4 stroke-[1.75]" />
+                <span>Consultar por WhatsApp</span>
               </a>
 
               <a
-                href={waCredit}
+                href={waVisit}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 hover:bg-white/12 px-5 py-3.5 text-sm font-semibold text-white transition-colors"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-dark px-6 py-3 text-sm font-semibold text-surface-100 transition-colors"
               >
-                <ShieldCheck class="w-4 h-4 text-emerald-400" />
-                <span>Pre-evaluar crédito en 24 hrs</span>
+                <span>Agendar visita en Bollenar</span>
+                <ArrowRight class="w-4 h-4 stroke-[1.75]" />
               </a>
 
               <button
                 id="share-vehicle-btn"
                 type="button"
-                class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 hover:border-white/25 px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-white/70 hover:text-white transition-colors cursor-pointer"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-full border border-line hover:border-ink px-5 py-2.5 text-xs font-semibold text-ink transition-colors cursor-pointer"
               >
-                <Share2 class="w-3.5 h-3.5" />
-                <span id="share-vehicle-label">Copiar enlace de esta ficha</span>
+                <Share2 class="w-3.5 h-3.5 stroke-[1.5]" />
+                <span id="share-vehicle-label">Copiar enlace del auto</span>
               </button>
+            </div>
+
+            <div class="pt-4 border-t border-line flex items-start gap-2.5 text-xs text-muted">
+              <MapPin class="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{DEALERSHIP.address} · Lun a vie 9:00 a 18:30 · Sáb 9:00 a 14:00</span>
             </div>
           </div>
 
-          <!-- Verified Multi-Portal Sync Widget -->
-          <div class="rounded-3xl bg-[#0e1014] border border-emerald-sync/30 p-6 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <Radio class="w-4 h-4 text-emerald-400" />
-                <span class="font-mono text-xs uppercase tracking-widest text-emerald-300">
-                  Publicación Omnicanal Activa
-                </span>
-              </div>
-              <span class="font-mono text-[11px] text-white/50">{vehicle.portals.chileautos.lastSync}</span>
+          <!-- Portal Sync Links -->
+          <div class="rounded-[12px] border border-line bg-surface-100 p-5 space-y-3">
+            <div class="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
+              También publicado en
             </div>
-
-            <div class="space-y-2.5 text-xs">
+            <div class="grid grid-cols-1 gap-2 text-xs">
               <a
                 href={vehicle.portals.chileautos.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex items-center justify-between rounded-xl bg-carbon border border-white/10 hover:border-amber-400/50 px-4 py-3 transition-colors"
+                class="flex items-center justify-between rounded-[6px] border border-line hover:border-ink px-3.5 py-2.5 text-ink font-medium transition-colors"
               >
-                <div>
-                  <div class="font-semibold text-amber-300">Chileautos Verificado</div>
-                  <div class="font-mono text-[11px] text-white/50">{vehicle.portals.chileautos.code} · {DEALERSHIP.sellerId}</div>
-                </div>
-                <ArrowUpRight class="w-4 h-4 text-amber-300" />
+                <span>Chileautos ({DEALERSHIP.sellerId})</span>
+                <ArrowUpRight class="w-3.5 h-3.5 text-muted" />
               </a>
-
               <a
                 href={vehicle.portals.yapo.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex items-center justify-between rounded-xl bg-carbon border border-white/10 hover:border-sky-400/50 px-4 py-3 transition-colors"
+                class="flex items-center justify-between rounded-[6px] border border-line hover:border-ink px-3.5 py-2.5 text-ink font-medium transition-colors"
               >
-                <div>
-                  <div class="font-semibold text-sky-300">Yapo.cl Tienda Pro</div>
-                  <div class="font-mono text-[11px] text-white/50">{vehicle.portals.yapo.code} · Melipilla RM</div>
-                </div>
-                <ArrowUpRight class="w-4 h-4 text-sky-300" />
+                <span>Yapo.cl Región Metropolitana</span>
+                <ArrowUpRight class="w-3.5 h-3.5 text-muted" />
               </a>
-
               <a
                 href={vehicle.portals.instagram.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex items-center justify-between rounded-xl bg-carbon border border-white/10 hover:border-pink-400/50 px-4 py-3 transition-colors"
+                class="flex items-center justify-between rounded-[6px] border border-line hover:border-ink px-3.5 py-2.5 text-ink font-medium transition-colors"
               >
-                <div>
-                  <div class="font-semibold text-pink-300">Instagram {DEALERSHIP.links.instagramHandle}</div>
-                  <div class="font-mono text-[11px] text-white/50">{vehicle.portals.instagram.format} · {vehicle.portals.instagram.lastSync}</div>
-                </div>
-                <ArrowUpRight class="w-4 h-4 text-pink-300" />
+                <span>Instagram {DEALERSHIP.links.instagramHandle}</span>
+                <ArrowUpRight class="w-3.5 h-3.5 text-muted" />
               </a>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Related Units -->
-      <section class="mt-20 pt-14 border-t border-white/10">
-        <div class="flex items-end justify-between gap-4 mb-8">
-          <div>
-            <p class="font-mono text-xs uppercase tracking-[0.2em] text-copper">También en stock</p>
-            <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">Otras unidades disponibles</h2>
-          </div>
-          <a href="/#catalogo" class="text-xs font-mono uppercase tracking-wider text-white/70 hover:text-copper">
+      <!-- Similar Vehicles -->
+      <section class="mt-14 pt-10 border-t border-line">
+        <div class="flex items-end justify-between gap-4 mb-6">
+          <h2 class="ds-h2 text-ink">Autos similares</h2>
+          <a href="/#catalogo" class="text-sm font-semibold text-ink hover:text-brand-red transition-colors">
             Ver catálogo completo →
           </a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {
             related.map((car) => (
               <a
                 href={`/vehiculo/${car.slug}`}
-                class="group rounded-2xl bg-carbon border border-white/10 hover:border-copper/50 overflow-hidden transition-all"
+                class="group rounded-[12px] bg-surface-100 border border-line hover:border-ink/30 overflow-hidden transition-colors"
               >
-                <div class="aspect-[16/10] overflow-hidden bg-obsidian">
+                <div class="aspect-[4/3] overflow-hidden bg-surface-200">
                   <img
                     src={car.image}
                     alt={`${car.brand} ${car.model} ${car.year}`}
                     loading="lazy"
-                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 </div>
-                <div class="p-5">
-                  <div class="font-mono text-[11px] text-copper uppercase">
-                    {car.year} · {formatKm(car.km)}
-                  </div>
-                  <h3 class="font-display font-bold text-lg text-white mt-0.5 group-hover:text-copper transition-colors">
-                    {car.brand} {car.model}
-                  </h3>
-                  <p class="text-xs text-white/55">{car.version}</p>
-                  <div class="font-sans tabular-nums font-extrabold text-xl text-white mt-3">{formatCLP(car.price)}</div>
+                <div class="p-4">
+                  <div class="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">{car.brand}</div>
+                  <h3 class="ds-card-title text-ink mt-0.5">{car.model}</h3>
+                  <p class="text-xs text-muted">{car.version} · {car.year} · {formatKm(car.km)}</p>
+                  <div class="ds-price text-brand-red mt-3">{formatCLP(car.price)}</div>
                 </div>
               </a>
             ))
@@ -319,6 +295,16 @@ const waCredit = buildWhatsAppUrl(
   </main>
 
   <Footer />
+
+  <a
+    href={waInterest}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Consultar este auto por WhatsApp"
+    class="fixed bottom-5 right-5 z-40 inline-flex h-13 w-13 items-center justify-center rounded-full bg-whatsapp hover:brightness-95 text-ink shadow-lg transition-transform hover:scale-105"
+  >
+    <MessageCircle class="w-6 h-6 stroke-[1.75]" />
+  </a>
 </BaseLayout>
 
 <script>
@@ -329,13 +315,11 @@ const waCredit = buildWhatsAppUrl(
     btn.onclick = async () => {
       try {
         await navigator.clipboard.writeText(window.location.href);
-        lbl.textContent = 'Enlace copiado ✓';
+        lbl.textContent = 'Enlace copiado';
         setTimeout(() => {
-          lbl.textContent = 'Copiar enlace de esta ficha';
+          lbl.textContent = 'Copiar enlace del auto';
         }, 2000);
-      } catch {
-        // fallback
-      }
+      } catch {}
     };
   }
   document.addEventListener('astro:page-load', setupShareBtn);

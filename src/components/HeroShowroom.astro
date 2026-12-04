@@ -1,15 +1,20 @@
 ---
-import { ArrowDownRight, ArrowUpRight, Play, Pause, Radio, ShieldCheck, MapPin, Sparkles } from 'lucide-astro';
-import { DEALERSHIP } from '../data/dealership';
+import { ArrowRight, MessageCircle, MapPin, ShieldCheck, Check, Search, Pause, Play } from 'lucide-astro';
+import { buildWhatsAppUrl } from '../data/dealership';
 import { VEHICLES } from '../data/vehicles';
+
+const brands = Array.from(new Set(VEHICLES.map((v) => v.brand))).sort();
+const waHero = buildWhatsAppUrl(
+  'Hola Rojas Automotriz, quiero conversar con ustedes para buscar mi próximo auto.'
+);
 ---
 
-<section class="relative min-h-[100svh] max-h-[1040px] flex flex-col justify-between overflow-hidden bg-obsidian pt-24 pb-8 sm:pb-12">
-  <!-- Cinematic AI-Crafted Showroom Video Backdrop with Scroll Parallax -->
+<section class="relative bg-ink text-surface-100 overflow-hidden">
+  <!-- AI-Crafted Showroom Video Backdrop with 60% ink veil (per Design System) -->
   <div class="parallax-stage absolute inset-0 z-0">
     <video
       id="hero-showroom-video"
-      class="parallax-media h-full w-full object-cover object-center opacity-75"
+      class="parallax-media h-full w-full object-cover object-center"
       autoplay
       muted
       loop
@@ -19,164 +24,164 @@ import { VEHICLES } from '../data/vehicles';
     >
       <source src="/video/hero-showroom.mp4" type="video/mp4" />
     </video>
-    <!-- Layered Editorial Atmospheric Gradients -->
-    <div
-      class="absolute inset-0 bg-gradient-to-b from-obsidian/85 via-obsidian/35 to-obsidian"
-      aria-hidden="true"
-    ></div>
-    <div
-      class="absolute inset-0 bg-gradient-to-r from-obsidian/90 via-obsidian/45 to-transparent"
-      aria-hidden="true"
-    ></div>
-    <div class="absolute inset-0 bg-noise opacity-50 pointer-events-none" aria-hidden="true"></div>
+    <!-- Solid ink veil at 62% opacity + subtle left legibility veil (no flashy gradients) -->
+    <div class="absolute inset-0 bg-ink/65" aria-hidden="true"></div>
+    <div class="absolute inset-y-0 left-0 w-full lg:w-3/4 bg-ink/35" aria-hidden="true"></div>
   </div>
 
-  <!-- Top Telemetry Bar -->
-  <div class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-8">
-    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
-      <div class="flex flex-wrap items-center gap-3 text-xs font-mono uppercase tracking-[0.16em]">
-        <span class="inline-flex items-center gap-2 rounded-full bg-emerald-sync/15 border border-emerald-sync/35 px-3 py-1 text-emerald-300">
-          <span class="relative inline-block h-2 w-2 rounded-full bg-emerald-sync sync-dot text-emerald-sync"></span>
-          Stock sincronizado · 4 canales
-        </span>
-        <span class="hidden sm:inline-flex items-center gap-1.5 text-white/60">
-          <MapPin class="w-3.5 h-3.5 text-copper" />
-          Bollenar, Melipilla · RM
-        </span>
+  <!-- Hero Content -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12 sm:pt-20 sm:pb-16 lg:pt-24 lg:pb-20">
+    <div class="flex items-center justify-between gap-4 mb-6">
+      <div class="inline-flex items-center gap-2 text-xs font-medium tracking-[0.16em] uppercase text-surface-100/80">
+        <MapPin class="w-3.5 h-3.5 text-brand-red stroke-[1.75]" />
+        <span>Bollenar · Melipilla</span>
       </div>
 
-      <!-- WCAG 2.2.2 Pause / Play control for looping background video -->
+      <!-- WCAG 2.2.2 Pause/Play control for background video -->
       <button
         id="hero-video-toggle"
         type="button"
-        class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-obsidian/65 backdrop-blur-md px-3.5 py-1.5 text-xs font-mono text-white/85 hover:border-white/40 hover:text-white transition-colors"
+        class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-ink/70 px-3 py-1.5 text-xs text-surface-100/85 hover:text-surface-100 hover:border-white/50 transition-colors cursor-pointer"
       >
         <Pause class="w-3.5 h-3.5" id="hero-icon-pause" />
         <Play class="w-3.5 h-3.5 hidden" id="hero-icon-play" />
-        <span id="hero-video-label">Pausar film</span>
+        <span id="hero-video-label">Pausar video</span>
       </button>
     </div>
-  </div>
 
-  <!-- Hero Editorial Content -->
-  <div class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 my-auto py-12 sm:py-16">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
-      <div class="lg:col-span-8 space-y-6">
-        <div class="inline-flex items-center gap-2 text-[11px] sm:text-xs font-mono uppercase tracking-[0.16em] text-copper">
-          <Sparkles class="w-3.5 h-3.5 shrink-0" />
-          <span>Comercial Automotriz Rojas · Showroom</span>
-        </div>
+    <div class="max-w-2xl space-y-5">
+      <h1 class="ds-display-xl text-surface-100">
+        TU PRÓXIMO AUTO<br />ESTÁ AQUÍ
+      </h1>
 
-        <h1 class="font-display font-extrabold text-[2.05rem] sm:text-5xl lg:text-[4.35rem] leading-[0.98] tracking-[-0.03em] text-white">
-          Camionetas y seminuevos <span class="text-transparent bg-clip-text bg-gradient-to-r from-alabaster via-amber-200 to-copper">sin rodeos.</span>
-        </h1>
+      <p class="ds-body sm:text-lg text-surface-100/85 max-w-md">
+        Autos seleccionados en Bollenar, a minutos de Melipilla.
+      </p>
 
-        <p class="max-w-2xl text-base sm:text-lg text-white/75 leading-relaxed">
-          Unidades seleccionadas en <strong class="text-white font-semibold">Melipilla</strong> con financiamiento en 24 horas y documentación verificada. Un solo catálogo propio conectado en vivo con <span class="text-white/95">Chileautos</span>, <span class="text-white/95">Yapo.cl</span> e <span class="text-white/95">Instagram</span>.
-        </p>
-
-        <div class="flex flex-wrap items-center gap-3.5 pt-2">
-          <a
-            href="#catalogo"
-            class="group inline-flex items-center gap-2.5 rounded-full bg-copper hover:bg-copper-hot px-7 py-3.5 text-sm sm:text-base font-semibold text-white transition-all shadow-xl shadow-copper/30"
-          >
-            <span>Explorar {VEHICLES.length} unidades en stock</span>
-            <ArrowDownRight class="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-          </a>
-
-          <a
-            href="/panel-demo"
-            class="group inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-white/8 hover:bg-white/15 backdrop-blur-md px-6 py-3.5 text-sm sm:text-base font-semibold text-white transition-all"
-          >
-            <Radio class="w-4 h-4 text-emerald-400" />
-            <span>Ver Motor Omnicanal</span>
-            <ArrowUpRight class="w-4 h-4 text-white/60 group-hover:text-white transition-colors" />
-          </a>
-        </div>
-      </div>
-
-      <!-- Floating Flagship Unit Card -->
-      <div class="lg:col-span-4">
+      <!-- Dual CTA (1 primary brand-red pill + 1 secondary outline pill) -->
+      <div class="flex flex-wrap items-center gap-3 pt-1">
         <a
-          href="/vehiculo/toyota-hilux-2023-srv-4x4"
-          class="group block rounded-2xl border border-white/15 bg-carbon/80 backdrop-blur-xl p-5 hover:border-copper/60 transition-all shadow-2xl"
+          href="#catalogo"
+          class="inline-flex items-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-dark px-6 py-3 text-sm font-semibold text-surface-100 transition-colors"
         >
-          <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-white/55 mb-3">
-            <span class="text-copper font-semibold">Destacada de la semana</span>
-            <span>{DEALERSHIP.sellerId}</span>
-          </div>
-          <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <h2 class="font-display font-bold text-lg sm:text-xl text-white group-hover:text-copper transition-colors">
-                Toyota Hilux 2023
-              </h2>
-              <p class="text-xs text-white/65">2.8 SRV Diésel 4x4 · 38.000 km</p>
-            </div>
-            <div class="sm:text-right">
-              <div class="font-sans tabular-nums font-extrabold text-lg text-white">$24.990.000</div>
-              <div class="text-[10px] text-emerald-400 font-mono">Web · Chileautos · Yapo · IG</div>
-            </div>
-          </div>
-          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-white/75">
-            <span class="inline-flex items-center gap-1.5">
-              <ShieldCheck class="w-4 h-4 text-emerald-400" />
-              Único dueño · Financiamiento 20% pie
-            </span>
-            <ArrowUpRight class="w-4 h-4 text-copper transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </div>
+          <span>Buscar mi auto</span>
+          <ArrowRight class="w-4 h-4 stroke-[1.75]" />
+        </a>
+
+        <a
+          href={waHero}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-full border border-surface-100/75 hover:bg-surface-100 hover:text-ink px-6 py-3 text-sm font-semibold text-surface-100 transition-colors"
+        >
+          <MessageCircle class="w-4 h-4 stroke-[1.75]" />
+          <span>Hablar por WhatsApp</span>
         </a>
       </div>
     </div>
-  </div>
 
-  <!-- Bottom Metrics Strip -->
-  <div class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 border-t border-white/10">
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
-      {
-        DEALERSHIP.metrics.map((metric) => (
-          <div>
-            <div class="font-display font-bold text-xl sm:text-2xl text-white">{metric.value}</div>
-            <div class="text-xs sm:text-sm text-white/60 mt-0.5">{metric.label}</div>
-          </div>
-        ))
-      }
+    <!-- Quick Search Card (Matches Lovable & Design System) -->
+    <form
+      id="hero-quick-search"
+      class="mt-9 max-w-2xl rounded-[12px] bg-surface-100 text-ink p-3 sm:p-4 border border-line"
+    >
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+        <label class="sm:col-span-5 block px-2 sm:border-r sm:border-line">
+          <span class="block text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">Marca</span>
+          <select
+            id="hero-brand-select"
+            class="mt-1 w-full bg-transparent text-sm font-semibold text-ink focus:outline-none cursor-pointer"
+          >
+            <option value="all">Todas las marcas</option>
+            {brands.map((brand) => <option value={brand}>{brand}</option>)}
+          </select>
+        </label>
+
+        <label class="sm:col-span-4 block px-2">
+          <span class="block text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">Precio máximo</span>
+          <select
+            id="hero-price-select"
+            class="mt-1 w-full bg-transparent text-sm font-semibold text-ink focus:outline-none cursor-pointer"
+          >
+            <option value="">Sin límite de precio</option>
+            <option value="10000000">Hasta $10.000.000</option>
+            <option value="15000000">Hasta $15.000.000</option>
+            <option value="20000000">Hasta $20.000.000</option>
+            <option value="25000000">Hasta $25.000.000</option>
+          </select>
+        </label>
+
+        <div class="sm:col-span-3">
+          <button
+            type="submit"
+            class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-dark px-5 py-3 text-sm font-semibold text-surface-100 transition-colors cursor-pointer"
+          >
+            <Search class="w-4 h-4 stroke-[1.75]" />
+            <span>Buscar</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Trust Micro-Items -->
+    <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-surface-100/75">
+      <span class="inline-flex items-center gap-1.5">
+        <ShieldCheck class="w-3.5 h-3.5 stroke-[1.5]" />
+        Atención personalizada
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <Check class="w-3.5 h-3.5 stroke-[1.75]" />
+        Compra con confianza
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <MapPin class="w-3.5 h-3.5 stroke-[1.5]" />
+        Cerca de ti
+      </span>
     </div>
   </div>
 </section>
 
 <script>
-  function setupHeroVideoControl() {
+  function setupHero() {
     const video = document.getElementById('hero-showroom-video') as HTMLVideoElement | null;
     const toggleBtn = document.getElementById('hero-video-toggle');
     const iconPause = document.getElementById('hero-icon-pause');
     const iconPlay = document.getElementById('hero-icon-play');
     const label = document.getElementById('hero-video-label');
-    if (!video || !toggleBtn) return;
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (video && toggleBtn) {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const syncUi = (isPaused: boolean) => {
+        iconPause?.classList.toggle('hidden', isPaused);
+        iconPlay?.classList.toggle('hidden', !isPaused);
+        if (label) label.textContent = isPaused ? 'Reproducir video' : 'Pausar video';
+      };
 
-    const syncUi = (isPaused: boolean) => {
-      iconPause?.classList.toggle('hidden', isPaused);
-      iconPlay?.classList.toggle('hidden', !isPaused);
-      if (label) label.textContent = isPaused ? 'Reproducir film' : 'Pausar film';
-    };
-
-    if (prefersReduced) {
-      video.pause();
-      syncUi(true);
-    }
-
-    toggleBtn.onclick = () => {
-      if (video.paused) {
-        video.play().catch(() => {});
-        syncUi(false);
-      } else {
+      if (prefersReduced) {
         video.pause();
         syncUi(true);
       }
-    };
+
+      toggleBtn.onclick = () => {
+        if (video.paused) {
+          video.play().catch(() => {});
+          syncUi(false);
+        } else {
+          video.pause();
+          syncUi(true);
+        }
+      };
+    }
+
+    const form = document.getElementById('hero-quick-search');
+    form?.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const brand = (document.getElementById('hero-brand-select') as HTMLSelectElement | null)?.value || 'all';
+      const maxPrice = (document.getElementById('hero-price-select') as HTMLSelectElement | null)?.value || '';
+      window.dispatchEvent(new CustomEvent('rojas:apply-filter', { detail: { brand, maxPrice, scroll: true } }));
+    });
   }
 
-  document.addEventListener('astro:page-load', setupHeroVideoControl);
-  setupHeroVideoControl();
+  document.addEventListener('astro:page-load', setupHero);
+  setupHero();
 </script>
