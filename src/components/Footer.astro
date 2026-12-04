@@ -1,0 +1,135 @@
+---
+import { ArrowUpRight, MapPin, Phone, Clock, Instagram, Radio } from 'lucide-astro';
+import { DEALERSHIP, buildWhatsAppUrl } from '../data/dealership';
+
+const waFooter = buildWhatsAppUrl('Hola Comercial Automotriz Rojas, necesito asesoría para comprar o consignar un vehículo.');
+---
+
+<footer class="bg-obsidian border-t border-white/10 text-white/75 pt-16 pb-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+      <!-- Brand -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-sm bg-copper text-white font-display font-extrabold text-lg">
+            AR
+          </div>
+          <div>
+            <div class="font-display font-bold text-white uppercase tracking-wider">Comercial Automotriz Rojas</div>
+            <div class="font-mono text-[11px] text-white/50 uppercase">Seller ID · {DEALERSHIP.sellerId}</div>
+          </div>
+        </div>
+        <p class="text-sm text-white/60 leading-relaxed">
+          Compra, venta, consignación y financiamiento automotriz en Melipilla. Catálogo propio conectado en tiempo real con Chileautos, Yapo.cl e Instagram.
+        </p>
+        <div class="flex items-center gap-2 pt-1">
+          <span class="relative inline-block h-2 w-2 rounded-full bg-emerald-sync sync-dot text-emerald-sync"></span>
+          <span class="font-mono text-xs text-emerald-400">Feed omnicanal activo · 4 canales</span>
+        </div>
+      </div>
+
+      <!-- Canales Conectados -->
+      <div class="space-y-3">
+        <h3 class="font-mono text-xs uppercase tracking-[0.2em] text-white/45">Canales Oficiales</h3>
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a
+              href={DEALERSHIP.links.chileautos}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+            >
+              Vitrina Chileautos ({DEALERSHIP.sellerId})
+              <ArrowUpRight class="w-3.5 h-3.5 text-copper" />
+            </a>
+          </li>
+          <li>
+            <a
+              href={DEALERSHIP.links.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+            >
+              <Instagram class="w-3.5 h-3.5 text-copper" />
+              {DEALERSHIP.links.instagramHandle}
+              <ArrowUpRight class="w-3.5 h-3.5 text-white/40" />
+            </a>
+          </li>
+          <li>
+            <a
+              href={DEALERSHIP.links.yapo}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+            >
+              Tienda Yapo.cl (Región Metropolitana)
+              <ArrowUpRight class="w-3.5 h-3.5 text-copper" />
+            </a>
+          </li>
+          <li>
+            <a
+              href="/panel-demo"
+              class="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 transition-colors"
+            >
+              <Radio class="w-3.5 h-3.5" />
+              Probar Demo Panel de Publicación
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Ubicación -->
+      <div class="space-y-3">
+        <h3 class="font-mono text-xs uppercase tracking-[0.2em] text-white/45">Showroom Melipilla</h3>
+        <ul class="space-y-3 text-sm">
+          <li class="flex items-start gap-2.5">
+            <MapPin class="w-4 h-4 text-copper shrink-0 mt-0.5" />
+            <div>
+              <p class="text-white/90">{DEALERSHIP.address}</p>
+              <a
+                href={DEALERSHIP.links.maps}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-mono text-copper hover:underline inline-flex items-center gap-1 mt-1"
+              >
+                Abrir ruta en Google Maps <ArrowUpRight class="w-3 h-3" />
+              </a>
+            </div>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <Phone class="w-4 h-4 text-copper shrink-0 mt-0.5" />
+            <div>
+              <a href={waFooter} target="_blank" rel="noopener noreferrer" class="text-white/90 hover:text-white block">
+                {DEALERSHIP.phoneDisplay} (WhatsApp)
+              </a>
+              <span class="text-xs text-white/50">{DEALERSHIP.phoneSecondary}</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Horarios -->
+      <div class="space-y-3">
+        <h3 class="font-mono text-xs uppercase tracking-[0.2em] text-white/45">Horario de Atención</h3>
+        <ul class="space-y-2 text-sm">
+          {
+            DEALERSHIP.hours.map((item) => (
+              <li class="flex items-center justify-between gap-3 border-b border-white/5 pb-2">
+                <span class="text-white/60 flex items-center gap-1.5">
+                  <Clock class="w-3.5 h-3.5 text-copper/80" />
+                  {item.days}
+                </span>
+                <span class="font-mono text-xs text-white/90">{item.time}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/45">
+      <p>© {new Date().getFullYear()} {DEALERSHIP.name} · Melipilla, Chile. Propuesta interactiva construida en Astro.</p>
+      <p class="font-mono">Catálogo Propio + Integración Chileautos · Yapo · Instagram</p>
+    </div>
+  </div>
+</footer>

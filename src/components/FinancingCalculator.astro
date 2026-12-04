@@ -1,0 +1,260 @@
+---
+import { Calculator, ShieldCheck, ArrowUpRight, Phone, CheckCircle2 } from 'lucide-astro';
+import { DEALERSHIP, formatCLP } from '../data/dealership';
+import { VEHICLES } from '../data/vehicles';
+---
+
+<section id="financiamiento" class="relative bg-sand/75 text-ink py-24 sm:py-28 border-y border-ink/10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <!-- Left Editorial Pitch -->
+      <div class="lg:col-span-5 space-y-6 reveal-on-scroll">
+        <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-copper font-semibold">
+          <Calculator class="w-4 h-4" />
+          <span>Crédito Automotriz Express</span>
+        </div>
+
+        <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-[-0.03em] text-ink leading-[1.02]">
+          Simula tu cuota en 10 segundos.
+        </h2>
+
+        <p class="text-base text-muted leading-relaxed">
+          Trabajamos con financieras automotrices líderes en Chile para darte respuesta en menos de 24 horas. Puedes usar tu auto actual como pie y acelerar el proceso directo por WhatsApp.
+        </p>
+
+        <div class="space-y-3 pt-2">
+          <div class="flex items-start gap-3 rounded-2xl bg-white/80 border border-ink/8 p-4">
+            <CheckCircle2 class="w-5 h-5 text-copper shrink-0 mt-0.5" />
+            <div>
+              <div class="font-semibold text-sm text-ink">Pie desde 20% o vehículo en parte de pago</div>
+              <div class="text-xs text-muted mt-0.5">Tasamos tu auto en el showroom o con fotos por WhatsApp.</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 rounded-2xl bg-white/80 border border-ink/8 p-4">
+            <ShieldCheck class="w-5 h-5 text-copper shrink-0 mt-0.5" />
+            <div>
+              <div class="font-semibold text-sm text-ink">Transferencia digital segura Autofact / Registro Civil</div>
+              <div class="text-xs text-muted mt-0.5">Sin filas ni sorpresas: revisamos multas, prendas y kilometraje.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Interactive Calculator Card -->
+      <div class="lg:col-span-7 reveal-on-scroll">
+        <div class="rounded-3xl bg-obsidian text-alabaster p-6 sm:p-8 lg:p-9 shadow-2xl border border-white/10">
+          <!-- Vehicle Selector -->
+          <div class="space-y-2">
+            <label for="calc-vehicle" class="block font-mono text-xs uppercase tracking-[0.18em] text-white/60">
+              1. Elige un vehículo del catálogo
+            </label>
+            <select
+              id="calc-vehicle"
+              class="w-full rounded-xl bg-carbon border border-white/15 px-4 py-3.5 text-sm sm:text-base font-semibold text-white focus:outline-none focus:border-copper cursor-pointer"
+            >
+              {
+                VEHICLES.map((v) => (
+                  <option value={v.financingPrice} data-name={`${v.brand} ${v.model} ${v.year}`}>
+                    {v.brand} {v.model} {v.year} ({v.version}) — {formatCLP(v.financingPrice)}
+                  </option>
+                ))
+              }
+            </select>
+          </div>
+
+          <!-- Sliders Grid -->
+          <div class="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between text-xs font-mono">
+                <span class="uppercase tracking-wider text-white/60">2. Pie inicial</span>
+                <span class="text-copper font-semibold text-sm">
+                  <span id="calc-pie-pct">25</span>% (<span id="calc-pie-clp">$5.998.000</span>)
+                </span>
+              </div>
+              <input
+                id="calc-pie-slider"
+                type="range"
+                min="20"
+                max="60"
+                step="5"
+                value="25"
+                class="rojas-slider w-full"
+              />
+              <div class="flex justify-between font-mono text-[10px] text-white/40">
+                <span>20% mín.</span>
+                <span>40%</span>
+                <span>60%</span>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex items-center justify-between text-xs font-mono">
+                <span class="uppercase tracking-wider text-white/60">3. Plazo en cuotas</span>
+                <span id="calc-months-label" class="text-white font-semibold text-sm">48 meses</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5" role="group" aria-label="Plazo en cuotas">
+                {
+                  [12, 24, 36, 48, 60].map((m) => (
+                    <button
+                      type="button"
+                      data-calc-months={m}
+                      class:list={[
+                        'calc-month-btn rounded-xl py-2.5 font-mono text-xs font-semibold transition-all cursor-pointer border',
+                        m === 48
+                          ? 'bg-copper text-white border-copper shadow-md shadow-copper/25'
+                          : 'bg-carbon text-white/70 border-white/10 hover:border-white/30 hover:text-white',
+                      ]}
+                    >
+                      {m}
+                    </button>
+                  ))
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional Trade-In -->
+          <div class="mt-6 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+              <input
+                id="calc-tradein-toggle"
+                type="checkbox"
+                class="h-4 w-4 rounded accent-copper cursor-pointer"
+              />
+              <span class="text-sm text-white/85">Quiero entregar mi vehículo actual en parte de pago</span>
+            </label>
+            <input
+              id="calc-tradein-model"
+              type="text"
+              placeholder="Ej: Suzuki Baleno 2019"
+              class="hidden sm:w-60 rounded-xl bg-carbon border border-white/15 px-3.5 py-2 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-copper"
+            />
+          </div>
+
+          <!-- Result Output Box -->
+          <div class="mt-7 rounded-2xl bg-gradient-to-br from-carbon via-steel to-carbon border border-white/12 p-5 sm:p-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
+              <div>
+                <div class="font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-400">
+                  Cuota mensual referencial
+                </div>
+                <div id="calc-result-cuota" class="font-sans tabular-nums font-extrabold text-4xl sm:text-[2.6rem] text-white tracking-tight mt-1">
+                  $522.000
+                </div>
+                <div class="text-xs text-white/55 mt-1 font-mono">
+                  Monto a financiar: <span id="calc-principal" class="text-white/85">$17.992.000</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-2.5">
+                <a
+                  id="calc-wa-cta"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-copper hover:bg-copper-hot px-5 py-3.5 text-sm font-bold text-white transition-all shadow-lg shadow-copper/25"
+                >
+                  <Phone class="w-4 h-4" />
+                  <span>Evaluar por WhatsApp</span>
+                  <ArrowUpRight class="w-4 h-4" />
+                </a>
+                <p class="text-[11px] text-white/45 text-center">
+                  Simulación referencial sujeta a evaluación comercial.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ waNumber: DEALERSHIP.whatsappNumber }}>
+  window.__ROJAS_CALC_WA__ = waNumber;
+</script>
+
+<script>
+  function initCalculator() {
+    const vehicleSelect = document.getElementById('calc-vehicle') as HTMLSelectElement | null;
+    const pieSlider = document.getElementById('calc-pie-slider') as HTMLInputElement | null;
+    const piePctEl = document.getElementById('calc-pie-pct');
+    const pieClpEl = document.getElementById('calc-pie-clp');
+    const monthsLabel = document.getElementById('calc-months-label');
+    const cuotaEl = document.getElementById('calc-result-cuota');
+    const principalEl = document.getElementById('calc-principal');
+    const waCta = document.getElementById('calc-wa-cta') as HTMLAnchorElement | null;
+    const tradeToggle = document.getElementById('calc-tradein-toggle') as HTMLInputElement | null;
+    const tradeInput = document.getElementById('calc-tradein-model') as HTMLInputElement | null;
+    const monthBtns = document.querySelectorAll<HTMLButtonElement>('[data-calc-months]');
+
+    if (!vehicleSelect || !pieSlider) return;
+
+    const waNumber: string = (window as any).__ROJAS_CALC_WA__ || '56933318215';
+    let months = 48;
+
+    const fmt = (n: number) =>
+      new Intl.NumberFormat('es-CL', {
+        style: 'currency',
+        currency: 'CLP',
+        maximumFractionDigits: 0,
+      }).format(n);
+
+    function recalculate() {
+      const price = Number(vehicleSelect!.value || 0);
+      const piePct = Number(pieSlider!.value || 25);
+      const pieClp = Math.round((price * (piePct / 100)) / 1000) * 1000;
+      const principal = Math.max(0, price - pieClp);
+      const monthlyRate = 0.0149;
+      const factor = (monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+      const cuota = Math.round((principal * factor) / 1000) * 1000;
+
+      if (piePctEl) piePctEl.textContent = String(piePct);
+      if (pieClpEl) pieClpEl.textContent = fmt(pieClp);
+      if (monthsLabel) monthsLabel.textContent = `${months} meses`;
+      if (cuotaEl) cuotaEl.textContent = fmt(cuota);
+      if (principalEl) principalEl.textContent = fmt(principal);
+
+      const selectedOpt = vehicleSelect!.options[vehicleSelect!.selectedIndex];
+      const carName = selectedOpt?.dataset.name || 'vehículo en stock';
+      const tradeText =
+        tradeToggle?.checked && tradeInput?.value.trim()
+          ? ` Además quiero entregar en parte de pago mi ${tradeInput.value.trim()}.`
+          : tradeToggle?.checked
+            ? ' Además tengo un vehículo para entregar en parte de pago.'
+            : '';
+
+      const msg = `Hola Comercial Automotriz Rojas, simulé en su web el ${carName} con ${piePct}% de pie (${fmt(pieClp)}) en ${months} cuotas aprox. de ${fmt(cuota)}.${tradeText} ¿Podemos evaluar mi crédito?`;
+      if (waCta) {
+        waCta.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+      }
+    }
+
+    vehicleSelect.addEventListener('change', recalculate);
+    pieSlider.addEventListener('input', recalculate);
+
+    monthBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        months = Number(btn.dataset.calcMonths || 48);
+        monthBtns.forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? 'calc-month-btn rounded-xl py-2.5 font-mono text-xs font-semibold transition-all cursor-pointer border bg-copper text-white border-copper shadow-md shadow-copper/25'
+            : 'calc-month-btn rounded-xl py-2.5 font-mono text-xs font-semibold transition-all cursor-pointer border bg-carbon text-white/70 border-white/10 hover:border-white/30 hover:text-white';
+        });
+        recalculate();
+      });
+    });
+
+    tradeToggle?.addEventListener('change', () => {
+      tradeInput?.classList.toggle('hidden', !tradeToggle.checked);
+      recalculate();
+    });
+    tradeInput?.addEventListener('input', recalculate);
+
+    recalculate();
+  }
+
+  document.addEventListener('astro:page-load', initCalculator);
+  initCalculator();
+</script>

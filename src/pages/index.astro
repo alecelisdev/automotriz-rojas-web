@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import HeroShowroom from '../components/HeroShowroom.astro';
+import PortalTicker from '../components/PortalTicker.astro';
+import CatalogSection from '../components/CatalogSection.astro';
+import PortalSyncHub from '../components/PortalSyncHub.astro';
+import FinancingCalculator from '../components/FinancingCalculator.astro';
+import ConsignmentAndLocation from '../components/ConsignmentAndLocation.astro';
+import Footer from '../components/Footer.astro';
+import { Phone } from 'lucide-astro';
+import { DEALERSHIP, buildWhatsAppUrl } from '../data/dealership';
+
+const waFloating = buildWhatsAppUrl(
+  'Hola Comercial Automotriz Rojas, vengo desde su página web y quisiera hablar con un ejecutivo de ventas.'
+);
+---
+
+<BaseLayout>
+  <Navbar activePath="/" />
+
+  <main>
+    <HeroShowroom />
+    <PortalTicker />
+    <CatalogSection />
+    <PortalSyncHub />
+    <FinancingCalculator />
+    <ConsignmentAndLocation />
+  </main>
+
+  <Footer />
+
+  <!-- Floating Direct WhatsApp Button -->
+  <a
+    href={waFloating}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label={`Escribir por WhatsApp a ${DEALERSHIP.name}`}
+    class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-3 shadow-2xl shadow-emerald-950/50 border border-emerald-400/35 transition-transform hover:scale-105"
+  >
+    <Phone class="w-4 h-4" />
+    <span class="hidden sm:inline text-xs font-bold tracking-wide">WhatsApp Directo</span>
+  </a>
+</BaseLayout>

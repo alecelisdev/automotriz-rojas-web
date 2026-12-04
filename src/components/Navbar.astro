@@ -1,0 +1,150 @@
+---
+import { ArrowUpRight, Radio, Menu, X, Phone } from 'lucide-astro';
+import { DEALERSHIP, buildWhatsAppUrl } from '../data/dealership';
+
+interface Props {
+  activePath?: string;
+}
+
+const { activePath = '/' } = Astro.props;
+const waGeneral = buildWhatsAppUrl(
+  'Hola Comercial Automotriz Rojas, vi su catálogo web y me gustaría consultar por un vehículo.'
+);
+---
+
+<header
+  id="site-header"
+  class="fixed top-0 inset-x-0 z-50 transition-all duration-300 border-b border-white/10 bg-obsidian/75 backdrop-blur-xl"
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between gap-3 h-16 sm:h-20">
+      <!-- Brand Signature -->
+      <a href="/" class="group flex items-center gap-2.5 sm:gap-3 min-w-0 focus:outline-none">
+        <div
+          class="relative flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-sm bg-copper text-white font-display font-extrabold tracking-tight text-base sm:text-lg shadow-lg shadow-copper/25 transition-transform duration-300 group-hover:scale-105"
+        >
+          <span>AR</span>
+          <span
+            class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-sync ring-2 ring-obsidian"
+            title="Catálogo sincronizado"
+          ></span>
+        </div>
+        <div class="leading-tight min-w-0">
+          <div class="font-display font-bold tracking-[0.04em] text-xs sm:text-sm text-white uppercase truncate">
+            Automotriz Rojas
+          </div>
+          <div class="font-mono text-[9px] sm:text-[10px] tracking-[0.14em] text-white/55 uppercase truncate">
+            Melipilla · {DEALERSHIP.sellerId}
+          </div>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden xl:flex items-center gap-6 text-[13px] font-medium text-white/75 whitespace-nowrap" aria-label="Navegación principal">
+        <a href="/#catalogo" class="hover:text-white transition-colors">Catálogo</a>
+        <a href="/#sincronizacion" class="hover:text-white transition-colors">Portales</a>
+        <a href="/#financiamiento" class="hover:text-white transition-colors">Financiamiento</a>
+        <a href="/#consignacion" class="hover:text-white transition-colors">Consignación</a>
+        <a href="/#ubicacion" class="hover:text-white transition-colors">Showroom</a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <a
+          href="/panel-demo"
+          class:list={[
+            'hidden sm:inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-mono uppercase tracking-wider border transition-all whitespace-nowrap',
+            activePath === '/panel-demo'
+              ? 'border-emerald-sync bg-emerald-sync/20 text-emerald-300'
+              : 'border-white/15 bg-white/5 text-white/85 hover:border-copper/60 hover:bg-copper/15 hover:text-white',
+          ]}
+        >
+          <Radio class="w-3.5 h-3.5 text-emerald-sync" />
+          <span>Panel Sync</span>
+        </a>
+
+        <a
+          href={waGeneral}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 rounded-full bg-copper hover:bg-copper-hot px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs font-semibold text-white transition-all shadow-lg shadow-copper/20 whitespace-nowrap"
+        >
+          <Phone class="w-3.5 h-3.5" />
+          <span class="hidden md:inline">WhatsApp</span>
+          <span class="md:hidden">Cotizar</span>
+          <ArrowUpRight class="w-3.5 h-3.5 hidden sm:inline" />
+        </a>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="xl:hidden inline-flex items-center justify-center p-2 rounded-lg border border-white/15 bg-white/5 text-white/90 hover:bg-white/10"
+          aria-label="Abrir menú"
+          aria-expanded="false"
+        >
+          <Menu class="w-5 h-5" id="menu-icon-open" />
+          <X class="w-5 h-5 hidden" id="menu-icon-close" />
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div
+    id="mobile-menu"
+    class="hidden xl:hidden border-t border-white/10 bg-obsidian/95 backdrop-blur-2xl px-4 pt-3 pb-6 space-y-2"
+  >
+    <a href="/#catalogo" class="mobile-link block px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/5 font-medium">
+      Catálogo de Vehículos
+    </a>
+    <a href="/#sincronizacion" class="mobile-link block px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/5 font-medium">
+      Motor Omnicanal (Chileautos · Yapo · IG)
+    </a>
+    <a href="/#financiamiento" class="mobile-link block px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/5 font-medium">
+      Simulador de Crédito
+    </a>
+    <a href="/#consignacion" class="mobile-link block px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/5 font-medium">
+      Consignación y Parte de Pago
+    </a>
+    <a href="/#ubicacion" class="mobile-link block px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/5 font-medium">
+      Showroom Melipilla
+    </a>
+    <div class="pt-2 border-t border-white/10">
+      <a
+        href="/panel-demo"
+        class="mobile-link flex items-center justify-between px-3 py-3 rounded-lg bg-emerald-sync/15 border border-emerald-sync/35 text-emerald-300 font-mono text-xs uppercase tracking-wider"
+      >
+        <span class="flex items-center gap-2">
+          <Radio class="w-4 h-4" /> Abrir Demo Panel de Publicación
+        </span>
+        <ArrowUpRight class="w-4 h-4" />
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  function setupNavbar() {
+    const btn = document.getElementById('mobile-menu-btn');
+    const menu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('menu-icon-open');
+    const iconClose = document.getElementById('menu-icon-close');
+    if (!btn || !menu) return;
+
+    const toggle = (force?: boolean) => {
+      const willOpen = typeof force === 'boolean' ? force : menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !willOpen);
+      iconOpen?.classList.toggle('hidden', willOpen);
+      iconClose?.classList.toggle('hidden', !willOpen);
+      btn.setAttribute('aria-expanded', String(willOpen));
+    };
+
+    btn.onclick = () => toggle();
+    menu.querySelectorAll('.mobile-link').forEach((link) => {
+      link.addEventListener('click', () => toggle(false));
+    });
+  }
+
+  document.addEventListener('astro:page-load', setupNavbar);
+  setupNavbar();
+</script>

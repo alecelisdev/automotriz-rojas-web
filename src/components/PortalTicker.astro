@@ -1,0 +1,102 @@
+---
+import { ArrowUpRight, Pause, Play, Radio } from 'lucide-astro';
+import { DEALERSHIP } from '../data/dealership';
+
+const items = [
+  {
+    label: 'CHILEAUTOS VERIFICADO',
+    detail: `Seller ID ${DEALERSHIP.sellerId}`,
+    href: DEALERSHIP.links.chileautos,
+  },
+  {
+    label: 'YAPO.CL TIENDA PRO',
+    detail: 'Publicación automática en RM',
+    href: DEALERSHIP.links.yapo,
+  },
+  {
+    label: 'INSTAGRAM OFICIAL',
+    detail: DEALERSHIP.links.instagramHandle,
+    href: DEALERSHIP.links.instagram,
+  },
+  {
+    label: 'SHOWROOM MELIPILLA',
+    detail: 'Av. Anselmo Alarcón 593, Bollenar',
+    href: DEALERSHIP.links.maps,
+  },
+  {
+    label: 'SINCRONIZACIÓN 1 → 4',
+    detail: 'Cero doble digitación de stock',
+    href: '/panel-demo',
+  },
+];
+---
+
+<div class="bg-carbon border-y border-white/10 py-3.5 overflow-hidden relative">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4">
+    <div class="shrink-0 flex items-center gap-2 pr-4 border-r border-white/10">
+      <Radio class="w-4 h-4 text-emerald-sync" />
+      <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-white/75 hidden sm:inline">
+        Red Conectada
+      </span>
+      <button
+        id="ticker-toggle"
+        type="button"
+        class="ml-1 inline-flex items-center justify-center h-6 w-6 rounded-full border border-white/15 bg-white/5 text-white/70 hover:text-white hover:border-white/35 transition-colors"
+        aria-label="Pausar cinta de canales"
+      >
+        <Pause class="w-3 h-3" id="ticker-icon-pause" />
+        <Play class="w-3 h-3 hidden" id="ticker-icon-play" />
+      </button>
+    </div>
+
+    <div class="overflow-hidden flex-1 mask-fade">
+      <div class="marquee-track gap-8 items-center" id="portal-marquee" data-playing="true">
+        {
+          [...items, ...items].map((item) => {
+            const isExternal = item.href.startsWith('http');
+            return (
+              <a
+                href={item.href}
+                target={isExternal ? '_blank' : undefined}
+                rel={isExternal ? 'noopener noreferrer' : undefined}
+                class="group inline-flex items-center gap-2.5 text-xs whitespace-nowrap text-white/75 hover:text-white transition-colors"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-copper" />
+                <span class="font-mono font-semibold tracking-wider text-white/95">{item.label}</span>
+                <span class="text-white/50">· {item.detail}</span>
+                <ArrowUpRight class="w-3.5 h-3.5 text-copper/75 group-hover:text-copper transition-colors" />
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .mask-fade {
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  }
+</style>
+
+<script>
+  function setupTickerToggle() {
+    const track = document.getElementById('portal-marquee');
+    const btn = document.getElementById('ticker-toggle');
+    const pauseIcon = document.getElementById('ticker-icon-pause');
+    const playIcon = document.getElementById('ticker-icon-play');
+    if (!track || !btn) return;
+
+    btn.onclick = () => {
+      const playing = track.getAttribute('data-playing') === 'true';
+      track.setAttribute('data-playing', String(!playing));
+      pauseIcon?.classList.toggle('hidden', playing);
+      playIcon?.classList.toggle('hidden', !playing);
+      btn.setAttribute('aria-label', playing ? 'Reanudar cinta de canales' : 'Pausar cinta de canales');
+    };
+  }
+
+  document.addEventListener('astro:page-load', setupTickerToggle);
+  setupTickerToggle();
+</script>
