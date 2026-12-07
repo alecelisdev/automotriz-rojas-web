@@ -1,7 +1,9 @@
 ---
 import { CreditCard, MessageCircle, Calculator, ChevronDown } from 'lucide-astro';
 import { DEALERSHIP, buildWhatsAppUrl, formatCLP } from '../data/dealership';
-import { VEHICLES } from '../data/vehicles';
+import { getVehicles } from '../lib/vehicles';
+
+const VEHICLES = await getVehicles();
 
 const waFinance = buildWhatsAppUrl(
   'Hola Rojas Automotriz, quiero conversar sobre las opciones de financiamiento disponibles.'

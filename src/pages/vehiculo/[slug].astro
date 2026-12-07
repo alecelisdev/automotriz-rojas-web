@@ -15,10 +15,12 @@ import {
   MessageCircle,
   Share2,
 } from 'lucide-astro';
-import { VEHICLES, type Vehicle } from '../../data/vehicles';
+import { getVehicles } from '../../lib/vehicles';
+import type { Vehicle } from '../../data/vehicles';
 import { DEALERSHIP, buildWhatsAppUrl, estimateMonthlyPayment, formatCLP, formatKm } from '../../data/dealership';
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
+  const VEHICLES = await getVehicles();
   return VEHICLES.map((vehicle) => ({
     params: { slug: vehicle.slug },
     props: { vehicle },
@@ -32,7 +34,7 @@ interface Props {
 const { vehicle } = Astro.props;
 const cuota48 = estimateMonthlyPayment(vehicle.financingPrice, 0.25, 48);
 const pie25 = Math.round((vehicle.financingPrice * 0.25) / 1000) * 1000;
-const related = VEHICLES.filter((v) => v.id !== vehicle.id).slice(0, 3);
+const related = (await getVehicles()).filter((v) => v.id !== vehicle.id).slice(0, 3);
 
 const waInterest = buildWhatsAppUrl(
   `Hola, me interesa el ${vehicle.brand} ${vehicle.model} ${vehicle.year} publicado en su web.`

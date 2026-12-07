@@ -1,7 +1,9 @@
 ---
 import { ArrowRight, MessageCircle, MapPin, ShieldCheck, Check, Search, Pause, Play } from 'lucide-astro';
 import { buildWhatsAppUrl } from '../data/dealership';
-import { VEHICLES } from '../data/vehicles';
+import { getVehicles } from '../lib/vehicles';
+
+const VEHICLES = await getVehicles();
 
 const brands = Array.from(new Set(VEHICLES.map((v) => v.brand))).sort();
 const waHero = buildWhatsAppUrl(

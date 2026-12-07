@@ -13,8 +13,10 @@ import {
   CheckCircle2,
   HelpCircle,
 } from 'lucide-astro';
-import { VEHICLES } from '../data/vehicles';
+import { getVehicles } from '../lib/vehicles';
 import { DEALERSHIP, buildWhatsAppUrl, estimateMonthlyPayment, formatCLP, formatKm } from '../data/dealership';
+
+const VEHICLES = await getVehicles();
 
 const brands = Array.from(new Set(VEHICLES.map((v) => v.brand))).sort();
 const models = Array.from(new Set(VEHICLES.map((v) => v.model))).sort();

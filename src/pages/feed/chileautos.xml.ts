@@ -1,8 +1,9 @@
 import type { APIRoute } from 'astro';
 import { DEALERSHIP } from '../../data/dealership';
-import { VEHICLES } from '../../data/vehicles';
+import { getVehicles, absoluteImage } from '../../lib/vehicles';
 
-export const GET: APIRoute = () => {
+export const GET: APIRoute = async () => {
+  const VEHICLES = await getVehicles();
   const items = VEHICLES.map(
     (v) => `  <vehicle id="${v.id}" status="AVAILABLE">
     <seller_id>${DEALERSHIP.sellerId}</seller_id>
@@ -20,7 +21,7 @@ export const GET: APIRoute = () => {
     <traction>${v.traction}</traction>
     <color>${v.color}</color>
     <location region="RM" commune="${DEALERSHIP.city}" sector="${DEALERSHIP.sector}" />
-    <image_url>https://automotrizrojas.cl${v.image}</image_url>
+    <image_url>${absoluteImage(v.image)}</image_url>
     <detail_url>https://automotrizrojas.cl/vehiculo/${v.slug}</detail_url>
     <whatsapp>+${DEALERSHIP.whatsappNumber}</whatsapp>
   </vehicle>`

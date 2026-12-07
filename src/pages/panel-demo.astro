@@ -15,7 +15,9 @@ import {
   Trash2,
 } from 'lucide-astro';
 import { DEALERSHIP } from '../data/dealership';
-import { VEHICLES } from '../data/vehicles';
+import { getVehicles } from '../lib/vehicles';
+
+const VEHICLES = await getVehicles();
 
 const photoPresets = [
   { label: 'Toyota Hilux 4x4 Grafito', src: '/images/vehicles/hilux-2023-srv.jpg' },
