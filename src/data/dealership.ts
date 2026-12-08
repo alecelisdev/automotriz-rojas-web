@@ -27,7 +27,6 @@ export const DEALERSHIP = {
   },
   metrics: [
     { value: '100%', label: 'Documentación al día y transferencia inmediata' },
-    { value: '4 Canales', label: 'Web propia + Chileautos + Yapo + Instagram' },
     { value: '24 hrs', label: 'Pre-aprobación de crédito automotriz' },
     { value: 'Melipilla', label: 'Showroom propio en Av. Anselmo Alarcón' },
   ],

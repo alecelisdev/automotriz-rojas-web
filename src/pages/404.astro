@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import { ArrowRight, MessageCircle } from 'lucide-astro';
+import { buildWhatsAppUrl } from '../data/dealership';
+
+const wa = buildWhatsAppUrl('Hola Rojas Automotriz, busco un auto y no encontré lo que buscaba en su web.');
+---
+
+<BaseLayout title="Página no encontrada | Rojas Automotriz" noindex>
+  <Navbar />
+  <main class="bg-surface-200 text-ink min-h-[60vh] flex items-center py-16">
+    <div class="max-w-xl mx-auto px-4 text-center space-y-5">
+      <p class="font-display font-bold text-6xl text-brand-red">404</p>
+      <h1 class="ds-h1 text-ink">Este auto ya no está disponible</h1>
+      <p class="ds-small text-muted">
+        Puede que se haya vendido o que el enlace haya cambiado. Mira el catálogo actualizado o cuéntanos qué buscas.
+      </p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+        <a href="/#catalogo" class="inline-flex items-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-dark px-6 py-3 text-sm font-semibold text-surface-100 transition-colors">
+          <span>Ver catálogo</span>
+          <ArrowRight class="w-4 h-4" />
+        </a>
+        <a href={wa} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full bg-whatsapp hover:brightness-95 px-6 py-3 text-sm font-semibold text-ink transition-all">
+          <MessageCircle class="w-4 h-4" />
+          <span>Escribir por WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>

@@ -14,9 +14,31 @@ import { DEALERSHIP, buildWhatsAppUrl } from '../data/dealership';
 const waFloating = buildWhatsAppUrl(
   'Hola Rojas Automotriz, vi su web y quiero conversar por un vehículo.'
 );
+
+const dealerLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AutoDealer',
+  name: DEALERSHIP.name,
+  description: DEALERSHIP.tagline,
+  image: '/images/hero-showroom-wide.jpg',
+  telephone: DEALERSHIP.phoneDisplay,
+  email: DEALERSHIP.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Av. Anselmo Alarcón 593',
+    addressLocality: 'Bollenar, Melipilla',
+    addressRegion: 'Región Metropolitana',
+    addressCountry: 'CL',
+  },
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:30' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '09:00', closes: '14:00' },
+  ],
+  sameAs: [DEALERSHIP.links.instagram],
+};
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={dealerLd}>
   <Navbar activePath="/" />
 
   <main>
