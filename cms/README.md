@@ -27,3 +27,10 @@ Define `DIRECTUS_URL` (ver `.env.example`) en local y en Vercel. Sin esa variabl
 
 ## Rebuild automático
 Directus > Flows > nuevo Flow con trigger "Event Hook" (`items.create/update/delete` en `vehicles`) y operación "Webhook / Request URL" hacia el Deploy Hook de Vercel.
+
+## Pantalla de carga (`/administrar`)
+Formulario propio del sitio (login, lista, alta/edición de autos y fotos). Habla directo con la API de Directus.
+- Usuarios: crear en Directus > Users con rol **Vendedor** (solo gestiona `vehicles` y archivos, sin acceso al panel).
+- Fotos: se comprimen en el navegador (1600 px, JPEG ~78 %) y en la base solo se guarda el ID del archivo (`image` y `gallery`).
+- `CORS_ORIGIN` en `/opt/directus-rojas/.env` debe incluir el dominio del sitio.
+- La patente (`plate`) es interna: no está en los campos de lectura pública.

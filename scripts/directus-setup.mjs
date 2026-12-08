@@ -87,17 +87,43 @@ async function setup() {
     console.log('✓ colección vehicles creada');
   }
 
-  // Lectura pública: solo autos publicados + archivos
-  const perms = [
-    { collection: 'vehicles', permissions: { status: { _eq: 'published' } } },
-    { collection: 'directus_files', permissions: {} },
+  // Campos agregados después de la primera versión (idempotente)
+  const have = new Set((await api('GET', '/fields/vehicles')).map((x) => x.field));
+  const extra = [
+    f('plate', 'string', { width: 'half', note: 'Patente. Interna: no se expone en la API pública' }),
+    f('date_created', 'timestamp', { interface: 'datetime', special: ['date-created'], readonly: true, hidden: true }),
+    f('gallery', 'json', { interface: 'tags', special: ['cast-json'], note: 'IDs de archivos de la galería, en orden (el primero es la portada)' }),
   ];
-  for (const p of perms) {
-    await api('POST', '/permissions', { policy: PUBLIC_POLICY, action: 'read', fields: ['*'], ...p }).catch((e) =>
-      console.log(`· permiso ${p.collection}: ${e.message.slice(0, 80)}`)
-    );
+  for (const fld of extra) {
+    if (!have.has(fld.field)) {
+      await api('POST', '/fields/vehicles', fld);
+      console.log(`✓ campo ${fld.field}`);
+    }
   }
-  console.log('✓ permisos de lectura pública');
+
+  // Lectura pública: solo autos publicados y sin campos internos (patente)
+  const publicFields = [...fields, ...extra].map((x) => x.field).filter((x) => x !== 'plate');
+  const old = await api('GET', `/permissions?filter[policy][_eq]=${PUBLIC_POLICY}&limit=-1`);
+  for (const p of old.filter((p) => ['vehicles', 'directus_files'].includes(p.collection))) {
+    await api('DELETE', `/permissions/${p.id}`);
+  }
+  await api('POST', '/permissions', { policy: PUBLIC_POLICY, collection: 'vehicles', action: 'read', fields: publicFields, permissions: { status: { _eq: 'published' } } });
+  await api('POST', '/permissions', { policy: PUBLIC_POLICY, collection: 'directus_files', action: 'read', fields: ['*'], permissions: {} });
+  console.log('✓ permisos de lectura pública (sin patente)');
+
+  // Rol "Vendedor": gestiona vehículos y fotos desde la pantalla /administrar, sin acceso al panel de Directus
+  const roles = await api('GET', '/roles?filter[name][_eq]=Vendedor');
+  if (!roles.length) {
+    const policy = await api('POST', '/policies', { name: 'Vendedor', icon: 'sell', admin_access: false, app_access: false });
+    for (const collection of ['vehicles', 'directus_files']) {
+      for (const action of ['create', 'read', 'update', 'delete']) {
+        await api('POST', '/permissions', { policy: policy.id, collection, action, fields: ['*'], permissions: {}, validation: {} });
+      }
+    }
+    const role = await api('POST', '/roles', { name: 'Vendedor', icon: 'sell', description: 'Carga y edita autos desde la web' });
+    await api('POST', '/access', { role: role.id, policy: policy.id });
+    console.log('✓ rol Vendedor');
+  }
 }
 
 async function seed() {

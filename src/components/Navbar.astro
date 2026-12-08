@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { activePath = '/' } = Astro.props;
-const adminUrl = import.meta.env.DIRECTUS_URL ? `${import.meta.env.DIRECTUS_URL.replace(/\/$/, '')}/admin` : null;
+const adminUrl = '/administrar';
 const waGeneral = buildWhatsAppUrl(
   'Hola Rojas Automotriz, vi su catálogo web y me gustaría consultar por un auto.'
 );
@@ -63,8 +63,6 @@ const waGeneral = buildWhatsAppUrl(
           adminUrl && (
             <a
               href={adminUrl}
-              target="_blank"
-              rel="noopener noreferrer"
               class="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/25 hover:bg-white/10 px-4 sm:px-5 py-2 text-sm font-semibold text-surface-100 transition-colors whitespace-nowrap"
             >
               <Settings class="w-4 h-4 stroke-[1.75]" />
@@ -116,7 +114,7 @@ const waGeneral = buildWhatsAppUrl(
     </a>
     {
       adminUrl && (
-        <a href={adminUrl} target="_blank" rel="noopener noreferrer" class="mobile-link block px-3 py-2.5 rounded-[6px] text-sm font-semibold text-surface-100 hover:bg-graphite">
+        <a href={adminUrl} class="mobile-link block px-3 py-2.5 rounded-[6px] text-sm font-semibold text-surface-100 hover:bg-graphite">
           Administrar
         </a>
       )

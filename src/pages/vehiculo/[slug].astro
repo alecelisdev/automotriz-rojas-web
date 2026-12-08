@@ -74,6 +74,7 @@ const waVisit = buildWhatsAppUrl(
           <div class="rounded-[12px] overflow-hidden border border-line bg-surface-100">
             <div class="relative aspect-[16/9] bg-ink">
               <img
+                id="gallery-main"
                 src={vehicle.image}
                 alt={`${vehicle.brand} ${vehicle.model} ${vehicle.year} ${vehicle.version}`}
                 class="h-full w-full object-cover"
@@ -82,6 +83,22 @@ const waVisit = buildWhatsAppUrl(
                 {vehicle.owners === 1 ? 'Único dueño' : vehicle.badge || 'Disponible'}
               </span>
             </div>
+            {
+              vehicle.gallery && vehicle.gallery.length > 1 && (
+                <div class="flex gap-2 overflow-x-auto p-3 border-t border-line bg-surface-200" id="gallery-thumbs">
+                  {vehicle.gallery.map((src, i) => (
+                    <button
+                      type="button"
+                      data-src={src}
+                      aria-label={`Ver foto ${i + 1}`}
+                      class="shrink-0 h-16 w-24 rounded-[6px] overflow-hidden border-2 border-transparent hover:border-brand-red focus:border-brand-red focus:outline-none"
+                    >
+                      <img src={src.replace('width=1200', 'width=240')} alt="" loading="lazy" class="h-full w-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )
+            }
           </div>
 
           <!-- Technical Specs Table -->
@@ -326,4 +343,16 @@ const waVisit = buildWhatsAppUrl(
   }
   document.addEventListener('astro:page-load', setupShareBtn);
   setupShareBtn();
+</script>
+
+<script>
+  function setupGallery() {
+    const main = document.getElementById('gallery-main') as HTMLImageElement | null;
+    document.querySelectorAll<HTMLButtonElement>('#gallery-thumbs button').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (main && b.dataset.src) main.src = b.dataset.src;
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', setupGallery);
 </script>

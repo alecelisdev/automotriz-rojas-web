@@ -1,3 +1,4 @@
+import { DEALERSHIP } from '../data/dealership';
 import { VEHICLES as STATIC_VEHICLES, type Vehicle } from '../data/vehicles';
 
 const DIRECTUS_URL = (import.meta.env.DIRECTUS_URL as string | undefined)?.replace(/\/$/, '');
@@ -22,9 +23,22 @@ interface DirectusVehicle {
   featured: boolean | null;
   badge: string | null;
   image: string | null;
-  description: string;
+  gallery: string[] | null;
+  description: string | null;
   highlights: string[] | null;
-  portals: Vehicle['portals'];
+  portals: Vehicle['portals'] | null;
+}
+
+// Autos cargados desde el formulario aún no están sincronizados con portales.
+const UNSYNCED_PORTALS: Vehicle['portals'] = {
+  chileautos: { synced: false, code: '—', url: DEALERSHIP.links.chileautos, lastSync: '—' },
+  yapo: { synced: false, code: '—', url: DEALERSHIP.links.yapo, lastSync: '—' },
+  instagram: { synced: false, format: 'Carrusel + Story', url: DEALERSHIP.links.instagram, lastSync: '—' },
+};
+
+/** URL de una foto en Directus con tamaño/formato optimizado. */
+export function assetUrl(id: string, width = 1200): string {
+  return `${DIRECTUS_URL}/assets/${id}?width=${width}&quality=80&format=webp`;
 }
 
 function toVehicle(d: DirectusVehicle): Vehicle {
@@ -47,10 +61,11 @@ function toVehicle(d: DirectusVehicle): Vehicle {
     owners: d.owners,
     featured: d.featured ?? false,
     badge: d.badge ?? undefined,
-    image: d.image ? `${DIRECTUS_URL}/assets/${d.image}?width=1200&quality=80&format=webp` : '',
-    description: d.description,
+    image: d.image ? assetUrl(d.image) : '',
+    gallery: (d.gallery?.length ? d.gallery : d.image ? [d.image] : []).map((id) => assetUrl(id)),
+    description: d.description ?? '',
     highlights: d.highlights ?? [],
-    portals: d.portals,
+    portals: d.portals ?? UNSYNCED_PORTALS,
   };
 }
 

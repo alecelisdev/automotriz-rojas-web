@@ -44,6 +44,8 @@ export interface Vehicle {
   featured?: boolean;
   badge?: string;
   image: string;
+  /** Fotos adicionales (incluye la portada como primera). Opcional en datos estáticos. */
+  gallery?: string[];
   description: string;
   highlights: string[];
   portals: VehiclePortalSync;

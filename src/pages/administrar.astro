@@ -1,0 +1,653 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import { DEALERSHIP } from '../data/dealership';
+
+const directusUrl = (import.meta.env.DIRECTUS_URL as string | undefined)?.replace(/\/$/, '') ?? '';
+
+const input =
+  'w-full rounded-[6px] border border-line bg-surface-100 px-3 py-2.5 text-base sm:text-sm text-ink placeholder:text-muted/60 focus:outline-none focus:border-brand-red focus:ring-1 focus:ring-brand-red';
+const label = 'block space-y-1';
+const labelText = 'text-xs font-medium text-muted';
+const card = 'rounded-[12px] bg-surface-100 border border-line p-5 sm:p-6 space-y-5';
+const btnPrimary =
+  'inline-flex items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-dark px-5 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-50 disabled:pointer-events-none';
+const btnGhost =
+  'inline-flex items-center justify-center gap-2 rounded-full border border-line bg-surface-100 hover:bg-surface-200 px-5 py-2.5 text-sm font-semibold text-ink transition-colors disabled:opacity-50 disabled:pointer-events-none';
+
+const selects: Record<string, string[]> = {
+  transmission: ['Automática', 'Manual'],
+  fuel: ['Bencina', 'Diésel'],
+  traction: ['4x2', '4x4'],
+  category: ['Sedán', 'SUV', 'Camioneta', 'Hatchback'],
+};
+const commonBrands = ['Chevrolet', 'Hyundai', 'Kia', 'Mazda', 'Mitsubishi', 'Nissan', 'Peugeot', 'Suzuki', 'Toyota', 'Volkswagen', 'BMW', 'Ford', 'MG', 'RAM'];
+---
+
+<BaseLayout title={`Administrar | ${DEALERSHIP.name}`} noindex>
+  <Navbar activePath="/administrar" />
+
+  <main class="bg-surface-200 text-ink py-8 sm:py-12 min-h-screen">
+    <div id="admin-root" data-directus={directusUrl} class="max-w-3xl mx-auto px-4 sm:px-6">
+      {
+        !directusUrl && (
+          <div class={card}>
+            <h1 class="ds-h2">CMS no configurado</h1>
+            <p class="text-sm text-muted">Falta la variable DIRECTUS_URL en el build del sitio.</p>
+          </div>
+        )
+      }
+
+      <!-- ============ LOGIN ============ -->
+      <section id="auth-view" hidden class="max-w-md mx-auto">
+        <div class={card}>
+          <div>
+            <h1 class="ds-h2 text-ink">Administrar vehículos</h1>
+            <p class="text-xs text-muted mt-0.5">Ingresa con tu cuenta para publicar y editar autos.</p>
+          </div>
+          <form id="login-form" class="space-y-4">
+            <label class={label}>
+              <span class={labelText}>Correo</span>
+              <input id="login-email" type="email" required autocomplete="username" class={input} />
+            </label>
+            <label class={label}>
+              <span class={labelText}>Contraseña</span>
+              <input id="login-pass" type="password" required autocomplete="current-password" class={input} />
+            </label>
+            <p id="login-error" class="text-sm text-brand-red" hidden></p>
+            <button id="login-btn" type="submit" class={`${btnPrimary} w-full`}>Entrar</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ LISTA ============ -->
+      <section id="list-view" hidden class="space-y-5">
+        <div class="flex items-end justify-between gap-3 flex-wrap">
+          <div>
+            <h1 class="ds-h1 text-ink">Mis vehículos</h1>
+            <p id="list-count" class="text-xs text-muted mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="logout-btn" type="button" class={btnGhost}>Salir</button>
+            <button id="new-btn" type="button" class={btnPrimary}>+ Agregar vehículo</button>
+          </div>
+        </div>
+        <div id="list" class="space-y-3"></div>
+        <p class="text-xs text-muted">
+          Los cambios aparecen en la web en ~30 segundos.
+          <a href={directusUrl ? `${directusUrl}/admin` : '#'} target="_blank" rel="noopener noreferrer" class="underline hover:text-ink">Panel avanzado</a>
+        </p>
+      </section>
+
+      <!-- ============ FORMULARIO ============ -->
+      <section id="form-view" hidden>
+        <form id="vehicle-form" class="space-y-5" novalidate>
+          <div class="flex items-center justify-between gap-3">
+            <h1 id="form-title" class="ds-h1 text-ink">Agregar vehículo</h1>
+            <button id="cancel-top" type="button" class="text-sm font-medium text-muted hover:text-ink">← Volver</button>
+          </div>
+
+          <!-- Fotos -->
+          <div class={card}>
+            <div>
+              <h2 class="ds-card-title text-ink">Fotos</h2>
+              <p class="text-xs text-muted mt-0.5">
+                La primera es la portada. Se comprimen solas antes de subir (máx. 25).
+              </p>
+            </div>
+            <div id="photo-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
+            <label class={`${btnGhost} w-full cursor-pointer`}>
+              <span>📷 Agregar fotos</span>
+              <input id="photo-input" type="file" accept="image/*" multiple class="sr-only" />
+            </label>
+            <p id="photo-status" class="text-xs text-muted" hidden></p>
+          </div>
+
+          <!-- Datos -->
+          <div class={card}>
+            <h2 class="ds-card-title text-ink">Datos del vehículo</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class={label}>
+                <span class={labelText}>Patente (interna, no se publica)</span>
+                <input id="f-plate" type="text" maxlength="8" autocapitalize="characters" placeholder="ABCD12" class={`${input} uppercase`} />
+              </label>
+              <label class={label}>
+                <span class={labelText}>Año *</span>
+                <input id="f-year" type="number" inputmode="numeric" min="1990" max="2030" required class={input} />
+              </label>
+              <label class={label}>
+                <span class={labelText}>Marca *</span>
+                <input id="f-brand" type="text" list="brand-list" required placeholder="Toyota" class={input} />
+                <datalist id="brand-list">{commonBrands.map((b) => <option value={b} />)}</datalist>
+              </label>
+              <label class={label}>
+                <span class={labelText}>Modelo *</span>
+                <input id="f-model" type="text" list="model-list" required placeholder="Hilux" class={input} />
+                <datalist id="model-list"></datalist>
+              </label>
+              <label class={`${label} sm:col-span-2`}>
+                <span class={labelText}>Versión</span>
+                <input id="f-version" type="text" placeholder="2.8 SRV Diésel 4x4" class={input} />
+              </label>
+              <label class={label}>
+                <span class={labelText}>Kilometraje *</span>
+                <input id="f-km" type="number" inputmode="numeric" min="0" required class={input} />
+              </label>
+              <label class={label}>
+                <span class={labelText}>Color</span>
+                <input id="f-color" type="text" placeholder="Gris Grafito" class={input} />
+              </label>
+              <label class={label}>
+                <span class={labelText}>Precio *</span>
+                <input id="f-price" type="number" inputmode="numeric" min="0" step="10000" required class={input} />
+                <span id="price-hint" class="text-xs text-muted"></span>
+              </label>
+              <label class={label}>
+                <span class={labelText}>Precio con financiamiento (opcional)</span>
+                <input id="f-financing" type="number" inputmode="numeric" min="0" step="10000" class={input} />
+                <span id="financing-hint" class="text-xs text-muted"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Características -->
+          <div class={card}>
+            <h2 class="ds-card-title text-ink">Características</h2>
+            <div class="grid grid-cols-2 gap-4">
+              {
+                Object.entries(selects).map(([key, options]) => (
+                  <label class={label}>
+                    <span class={labelText}>
+                      {{ transmission: 'Transmisión', fuel: 'Combustible', traction: 'Tracción', category: 'Carrocería' }[key]}
+                    </span>
+                    <select id={`f-${key}`} class={input}>
+                      {options.map((o) => <option value={o}>{o}</option>)}
+                    </select>
+                  </label>
+                ))
+              }
+              <label class={label}>
+                <span class={labelText}>Motor</span>
+                <input id="f-engine" type="text" placeholder="2.8L Turbo Diésel · 204 HP" class={input} />
+              </label>
+              <label class={label}>
+                <span class={labelText}>Dueños anteriores</span>
+                <input id="f-owners" type="number" inputmode="numeric" min="1" max="9" class={input} />
+              </label>
+            </div>
+          </div>
+
+          <!-- Descripción -->
+          <div class={card}>
+            <h2 class="ds-card-title text-ink">Descripción</h2>
+            <label class={label}>
+              <span class={labelText}>Texto del aviso</span>
+              <textarea id="f-description" rows="4" class={input}></textarea>
+            </label>
+            <label class={label}>
+              <span class={labelText}>Puntos destacados (uno por línea)</span>
+              <textarea id="f-highlights" rows="4" placeholder={'Único dueño\nMantenciones al día\nRecibimos parte de pago'} class={input}></textarea>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+              <label class={label}>
+                <span class={labelText}>Etiqueta (opcional)</span>
+                <input id="f-badge" type="text" maxlength="30" placeholder="Destacada 4x4" class={input} />
+              </label>
+              <label class="flex items-center gap-2.5 py-2.5 text-sm font-medium text-ink cursor-pointer">
+                <input id="f-featured" type="checkbox" class="h-4 w-4 accent-[#c8102e]" />
+                Mostrar como destacado en portada
+              </label>
+            </div>
+          </div>
+
+          <p id="form-error" class="text-sm text-brand-red" hidden></p>
+
+          <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sticky bottom-0 bg-surface-200/95 backdrop-blur py-3 -mx-4 px-4 sm:static sm:bg-transparent sm:p-0 sm:m-0 border-t border-line sm:border-0">
+            <button id="save-draft" type="button" class={btnGhost}>Guardar borrador</button>
+            <button id="save-publish" type="button" class={btnPrimary}>Publicar</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div id="toast" hidden class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] rounded-full bg-ink text-surface-100 px-5 py-2.5 text-sm font-medium shadow-lg"></div>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  type Status = 'published' | 'draft' | 'archived';
+  interface Row {
+    id: string;
+    slug: string;
+    brand: string;
+    model: string;
+    version: string | null;
+    year: number;
+    price: number;
+    status: Status;
+    image: string | null;
+    featured: boolean | null;
+    plate: string | null;
+    date_created: string | null;
+  }
+  interface Photo {
+    key: string;
+    fileId?: string; // ya está en Directus
+    blob?: Blob; // pendiente de subir
+    url: string;
+  }
+
+  const KEY = 'rojas-admin-refresh';
+  const MAX_PHOTOS = 25;
+  const clp = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 });
+  const STATUS_LABEL: Record<Status, string> = { published: 'Publicado', draft: 'Borrador', archived: 'Vendido' };
+
+  const esc = (v: unknown) =>
+    String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  function init() {
+    const root = document.getElementById('admin-root');
+    if (!root || root.dataset.ready || !root.dataset.directus) return;
+    root.dataset.ready = '1';
+    const BASE = root.dataset.directus.replace(/\/$/, '');
+
+    let access: string | null = null;
+    let rows: Row[] = [];
+    let editing: Row | null = null;
+    let photos: Photo[] = [];
+    let removedFileIds: string[] = [];
+
+    /* ---------- API ---------- */
+    async function refresh(): Promise<boolean> {
+      const rt = localStorage.getItem(KEY);
+      if (!rt) return false;
+      try {
+        const r = await fetch(`${BASE}/auth/refresh`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: rt, mode: 'json' }),
+        });
+        if (!r.ok) throw new Error();
+        const { data } = await r.json();
+        access = data.access_token;
+        localStorage.setItem(KEY, data.refresh_token);
+        return true;
+      } catch {
+        localStorage.removeItem(KEY);
+        access = null;
+        return false;
+      }
+    }
+
+    async function api(path: string, init: RequestInit = {}, retry = true): Promise<any> {
+      const headers = new Headers(init.headers);
+      if (access) headers.set('Authorization', `Bearer ${access}`);
+      if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json');
+      const r = await fetch(BASE + path, { ...init, headers });
+      if (r.status === 401 && retry && (await refresh())) return api(path, init, false);
+      if (!r.ok) {
+        const e = await r.json().catch(() => null);
+        throw new Error(e?.errors?.[0]?.message ?? `Error ${r.status}`);
+      }
+      return r.status === 204 ? null : (await r.json()).data;
+    }
+
+    /* ---------- Vistas ---------- */
+    const views = ['auth-view', 'list-view', 'form-view'];
+    function show(id: string) {
+      views.forEach((v) => ($(v).hidden = v !== id));
+      window.scrollTo({ top: 0 });
+    }
+    let toastTimer: number;
+    function toast(msg: string) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => (t.hidden = true), 3500);
+    }
+    const thumb = (id: string | null, w = 200) => (id ? `${BASE}/assets/${id}?width=${w}&height=${Math.round(w * 0.66)}&fit=cover&quality=70&format=webp` : '');
+
+    /* ---------- Login ---------- */
+    $('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $<HTMLButtonElement>('login-btn');
+      const err = $('login-error');
+      err.hidden = true;
+      btn.disabled = true;
+      btn.textContent = 'Entrando…';
+      try {
+        const r = await fetch(`${BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: $<HTMLInputElement>('login-email').value.trim(), password: $<HTMLInputElement>('login-pass').value, mode: 'json' }),
+        });
+        if (!r.ok) throw new Error(r.status === 401 ? 'Correo o contraseña incorrectos.' : `No se pudo iniciar sesión (${r.status}).`);
+        const { data } = await r.json();
+        access = data.access_token;
+        localStorage.setItem(KEY, data.refresh_token);
+        $<HTMLInputElement>('login-pass').value = '';
+        await loadList();
+      } catch (ex) {
+        err.textContent = ex instanceof Error ? ex.message : 'Error de conexión.';
+        err.hidden = false;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar';
+      }
+    });
+
+    $('logout-btn').addEventListener('click', async () => {
+      const rt = localStorage.getItem(KEY);
+      localStorage.removeItem(KEY);
+      access = null;
+      if (rt) fetch(`${BASE}/auth/logout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: rt, mode: 'json' }) }).catch(() => {});
+      show('auth-view');
+    });
+
+    /* ---------- Lista ---------- */
+    async function loadList() {
+      rows = await api('/items/vehicles?limit=-1&fields=id,slug,brand,model,version,year,price,status,image,featured,plate,date_created');
+      rows.sort((a, b) => (b.date_created ?? '').localeCompare(a.date_created ?? '') || b.year - a.year);
+      renderList();
+      show('list-view');
+    }
+
+    function renderList() {
+      const n = rows.filter((r) => r.status === 'published').length;
+      $('list-count').textContent = `${rows.length} vehículos · ${n} publicados`;
+      $('list').innerHTML = rows.length
+        ? rows
+            .map(
+              (r) => `
+        <article class="rounded-[12px] bg-surface-100 border border-line p-3 sm:p-4 flex gap-3 sm:gap-4" data-id="${esc(r.id)}">
+          <div class="h-20 w-28 sm:h-24 sm:w-36 shrink-0 rounded-[6px] overflow-hidden bg-surface-200">
+            ${r.image ? `<img src="${thumb(r.image)}" alt="" loading="lazy" class="h-full w-full object-cover ${r.status === 'archived' ? 'grayscale' : ''}" />` : ''}
+          </div>
+          <div class="min-w-0 flex-1 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="font-semibold text-ink truncate">${esc(r.brand)} ${esc(r.model)} ${esc(r.year)}</h3>
+                <p class="text-xs text-muted truncate">${esc(r.version || '')}${r.plate ? ` · ${esc(r.plate)}` : ''}</p>
+              </div>
+              <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                r.status === 'published' ? 'bg-ink text-surface-100' : r.status === 'draft' ? 'bg-surface-200 text-muted border border-line' : 'bg-brand-red/10 text-brand-red'
+              }">${STATUS_LABEL[r.status]}</span>
+            </div>
+            <p class="text-sm font-semibold text-ink">${clp.format(r.price)}</p>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium">
+              <button data-act="edit" class="text-ink hover:text-brand-red underline underline-offset-2">Editar</button>
+              ${r.status === 'published' ? `<button data-act="draft" class="text-muted hover:text-ink underline underline-offset-2">Pausar</button>` : `<button data-act="publish" class="text-muted hover:text-ink underline underline-offset-2">Publicar</button>`}
+              ${r.status !== 'archived' ? `<button data-act="sold" class="text-muted hover:text-ink underline underline-offset-2">Marcar vendido</button>` : ''}
+              ${r.status === 'published' ? `<a href="/vehiculo/${esc(r.slug)}" target="_blank" class="text-muted hover:text-ink underline underline-offset-2">Ver en web</a>` : ''}
+              <button data-act="delete" class="text-muted hover:text-brand-red underline underline-offset-2">Eliminar</button>
+            </div>
+          </div>
+        </article>`
+            )
+            .join('')
+        : `<div class="rounded-[12px] bg-surface-100 border border-dashed border-line p-10 text-center text-sm text-muted">Aún no hay vehículos. Agrega el primero.</div>`;
+    }
+
+    async function setStatus(r: Row, status: Status, msg: string) {
+      try {
+        await api(`/items/vehicles/${encodeURIComponent(r.id)}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+        r.status = status;
+        renderList();
+        toast(msg);
+      } catch (ex) {
+        toast(ex instanceof Error ? ex.message : 'No se pudo actualizar.');
+      }
+    }
+
+    async function remove(r: Row) {
+      if (!confirm(`¿Eliminar ${r.brand} ${r.model} ${r.year}? Esta acción no se puede deshacer.`)) return;
+      try {
+        const full = await api(`/items/vehicles/${encodeURIComponent(r.id)}?fields=image,gallery`);
+        await api(`/items/vehicles/${encodeURIComponent(r.id)}`, { method: 'DELETE' });
+        const ids = new Set<string>([...(full.gallery ?? []), ...(full.image ? [full.image] : [])]);
+        await Promise.allSettled([...ids].map((id) => api(`/files/${id}`, { method: 'DELETE' })));
+        rows = rows.filter((x) => x.id !== r.id);
+        renderList();
+        toast('Vehículo eliminado');
+      } catch (ex) {
+        toast(ex instanceof Error ? ex.message : 'No se pudo eliminar.');
+      }
+    }
+
+    $('list').addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-act]');
+      const card = btn?.closest<HTMLElement>('[data-id]');
+      const r = rows.find((x) => x.id === card?.dataset.id);
+      if (!btn || !r) return;
+      const act = btn.dataset.act;
+      if (act === 'edit') openForm(r);
+      else if (act === 'publish') setStatus(r, 'published', 'Publicado. La web se actualiza en ~30 s');
+      else if (act === 'draft') setStatus(r, 'draft', 'Pausado. La web se actualiza en ~30 s');
+      else if (act === 'sold') setStatus(r, 'archived', 'Marcado como vendido');
+      else if (act === 'delete') remove(r);
+    });
+
+    /* ---------- Fotos ---------- */
+    async function compress(file: File): Promise<Blob> {
+      const bmp = await createImageBitmap(file); // respeta la orientación EXIF
+      const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bmp.width * scale);
+      canvas.height = Math.round(bmp.height * scale);
+      canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      bmp.close();
+      return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('compress'))), 'image/jpeg', 0.78));
+    }
+
+    function renderPhotos() {
+      $('photo-grid').innerHTML = photos
+        .map(
+          (p, i) => `
+        <div class="relative aspect-[4/3] rounded-[6px] overflow-hidden border border-line bg-surface-200" data-key="${p.key}">
+          <img src="${p.url}" alt="" class="h-full w-full object-cover" />
+          ${i === 0 ? `<span class="absolute top-1 left-1 rounded-[4px] bg-ink text-surface-100 text-[10px] font-semibold px-1.5 py-0.5">Portada</span>` : `<button type="button" data-photo="cover" class="absolute bottom-1 left-1 rounded-[4px] bg-surface-100/95 text-ink text-[10px] font-semibold px-1.5 py-0.5">Hacer portada</button>`}
+          <button type="button" data-photo="remove" aria-label="Quitar foto" class="absolute top-1 right-1 h-6 w-6 rounded-full bg-ink/80 text-surface-100 text-sm leading-none">×</button>
+        </div>`
+        )
+        .join('');
+    }
+
+    $('photo-grid').addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-photo]');
+      const key = btn?.closest<HTMLElement>('[data-key]')?.dataset.key;
+      const i = photos.findIndex((p) => p.key === key);
+      if (!btn || i < 0) return;
+      if (btn.dataset.photo === 'remove') {
+        const [p] = photos.splice(i, 1);
+        if (p.fileId) removedFileIds.push(p.fileId);
+        else URL.revokeObjectURL(p.url);
+      } else {
+        const [p] = photos.splice(i, 1);
+        photos.unshift(p);
+      }
+      renderPhotos();
+    });
+
+    $<HTMLInputElement>('photo-input').addEventListener('change', async (e) => {
+      const input = e.target as HTMLInputElement;
+      const files = Array.from(input.files ?? []).slice(0, MAX_PHOTOS - photos.length);
+      input.value = '';
+      const status = $('photo-status');
+      status.hidden = false;
+      let failed = 0;
+      for (const [i, f] of files.entries()) {
+        status.textContent = `Comprimiendo foto ${i + 1} de ${files.length}…`;
+        try {
+          const blob = await compress(f);
+          photos.push({ key: crypto.randomUUID(), blob, url: URL.createObjectURL(blob) });
+          renderPhotos();
+        } catch {
+          failed++;
+        }
+      }
+      status.textContent = failed ? `${failed} foto(s) no se pudieron procesar.` : '';
+      status.hidden = !failed;
+    });
+
+    /* ---------- Formulario ---------- */
+    const val = (id: string) => $<HTMLInputElement>(`f-${id}`).value.trim();
+    const set = (id: string, v: unknown) => ($<HTMLInputElement>(`f-${id}`).value = String(v ?? ''));
+    const hint = (id: string, hintId: string) => {
+      const n = Number(val(id));
+      $(hintId).textContent = n > 0 ? clp.format(n) : '';
+    };
+    $('f-price').addEventListener('input', () => hint('price', 'price-hint'));
+    $('f-financing').addEventListener('input', () => hint('financing', 'financing-hint'));
+    $('f-brand').addEventListener('input', () => {
+      const b = val('brand').toLowerCase();
+      const models = new Set(rows.filter((r) => r.brand.toLowerCase() === b).map((r) => r.model));
+      $('model-list').innerHTML = [...models].map((m) => `<option value="${esc(m)}"></option>`).join('');
+    });
+
+    async function openForm(r: Row | null) {
+      editing = r;
+      removedFileIds = [];
+      photos.forEach((p) => p.blob && URL.revokeObjectURL(p.url));
+      photos = [];
+      $('form-error').hidden = true;
+      $('form-title').textContent = r ? 'Editar vehículo' : 'Agregar vehículo';
+      const full = r ? await api(`/items/vehicles/${encodeURIComponent(r.id)}`).catch(() => null) : null;
+      if (r && !full) return toast('No se pudo cargar el vehículo.');
+      const v = full ?? { year: new Date().getFullYear(), transmission: 'Automática', fuel: 'Bencina', traction: '4x2', category: 'Sedán', owners: 1 };
+      for (const k of ['plate', 'year', 'brand', 'model', 'version', 'km', 'color', 'price', 'transmission', 'fuel', 'traction', 'category', 'engine', 'owners', 'description', 'badge'])
+        set(k, v[k]);
+      set('financing', full && full.financing_price !== full.price ? full.financing_price : '');
+      set('highlights', (v.highlights ?? []).join('\n'));
+      $<HTMLInputElement>('f-featured').checked = !!v.featured;
+      hint('price', 'price-hint');
+      hint('financing', 'financing-hint');
+      const ids: string[] = full ? (full.gallery?.length ? full.gallery : full.image ? [full.image] : []) : [];
+      photos = ids.map((id) => ({ key: id, fileId: id, url: thumb(id, 400) }));
+      renderPhotos();
+      show('form-view');
+    }
+
+    $('new-btn').addEventListener('click', () => openForm(null));
+    $('cancel-top').addEventListener('click', () => show('list-view'));
+
+    const slugify = (s: string) =>
+      s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    function unique(base: string, taken: Set<string>) {
+      let out = base;
+      for (let n = 2; taken.has(out); n++) out = `${base}-${n}`;
+      return out;
+    }
+
+    async function save(status: Status) {
+      const err = $('form-error');
+      const fail = (m: string) => {
+        err.textContent = m;
+        err.hidden = false;
+        err.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+      err.hidden = true;
+      const num = (id: string) => Number(val(id));
+      if (!photos.length) return fail('Agrega al menos una foto.');
+      if (!val('brand') || !val('model')) return fail('Completa marca y modelo.');
+      if (!(num('year') >= 1990)) return fail('Indica el año.');
+      if (!(num('price') > 0)) return fail('Indica el precio.');
+      if (val('km') === '' || num('km') < 0) return fail('Indica el kilometraje.');
+
+      const buttons = [$<HTMLButtonElement>('save-draft'), $<HTMLButtonElement>('save-publish')];
+      const label = buttons.map((b) => b.textContent);
+      buttons.forEach((b) => (b.disabled = true));
+      try {
+        // 1. Subir fotos nuevas (ya vienen comprimidas)
+        const slugBase = slugify(`${val('brand')} ${val('model')} ${val('year')}`);
+        const ids: string[] = [];
+        const pending = photos.filter((p) => p.blob).length;
+        let done = 0;
+        for (const p of photos) {
+          if (p.fileId) {
+            ids.push(p.fileId);
+            continue;
+          }
+          buttons[1].textContent = `Subiendo foto ${++done} de ${pending}…`;
+          const form = new FormData();
+          form.append('title', `${val('brand')} ${val('model')} ${val('year')}`);
+          form.append('file', p.blob!, `${slugBase}-${ids.length + 1}.jpg`);
+          const file = await api('/files', { method: 'POST', body: form });
+          p.fileId = file.id;
+          ids.push(file.id);
+        }
+
+        // 2. Guardar vehículo
+        const price = num('price');
+        const body: Record<string, unknown> = {
+          status,
+          plate: val('plate').toUpperCase() || null,
+          brand: val('brand'),
+          model: val('model'),
+          version: val('version'),
+          year: num('year'),
+          km: num('km'),
+          price,
+          financing_price: num('financing') > 0 ? num('financing') : price,
+          transmission: val('transmission'),
+          fuel: val('fuel'),
+          traction: val('traction'),
+          category: val('category'),
+          color: val('color'),
+          engine: val('engine'),
+          owners: num('owners') || 1,
+          featured: $<HTMLInputElement>('f-featured').checked,
+          badge: val('badge') || null,
+          description: val('description'),
+          highlights: val('highlights').split('\n').map((l) => l.trim()).filter(Boolean),
+          image: ids[0],
+          gallery: ids,
+        };
+        buttons[1].textContent = 'Guardando…';
+        if (editing) {
+          await api(`/items/vehicles/${encodeURIComponent(editing.id)}`, { method: 'PATCH', body: JSON.stringify(body) });
+        } else {
+          body.id = unique(`AR-${body.year}-${slugify(`${body.brand}-${body.model}`).toUpperCase()}`, new Set(rows.map((r) => r.id)));
+          body.slug = unique(slugify(`${body.brand} ${body.model} ${body.year} ${body.version}`), new Set(rows.map((r) => r.slug)));
+          await api('/items/vehicles', { method: 'POST', body: JSON.stringify(body) });
+        }
+
+        // 3. Limpiar fotos quitadas
+        await Promise.allSettled(removedFileIds.map((id) => api(`/files/${id}`, { method: 'DELETE' })));
+        removedFileIds = [];
+        await loadList();
+        toast(status === 'published' ? 'Guardado. La web se actualiza en ~30 s' : 'Borrador guardado');
+      } catch (ex) {
+        fail(ex instanceof Error ? ex.message : 'No se pudo guardar. Intenta de nuevo.');
+      } finally {
+        buttons.forEach((b, i) => {
+          b.disabled = false;
+          b.textContent = label[i];
+        });
+      }
+    }
+
+    $('save-draft').addEventListener('click', () => save('draft'));
+    $('save-publish').addEventListener('click', () => save('published'));
+    $('vehicle-form').addEventListener('submit', (e) => e.preventDefault());
+
+    /* ---------- Arranque ---------- */
+    (async () => {
+      if (localStorage.getItem(KEY) && (await refresh())) {
+        try {
+          return await loadList();
+        } catch {
+          /* sesión inválida: pedir login */
+        }
+      }
+      show('auth-view');
+    })();
+  }
+
+  document.addEventListener('astro:page-load', init);
+  init();
+</script>
