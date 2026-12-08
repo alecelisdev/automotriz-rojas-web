@@ -280,10 +280,10 @@ const serializedVehicles = JSON.stringify(VEHICLES);
                   data-km={car.km}
                   data-year={car.year}
                   data-featured={car.featured ? '1' : '0'}
-                  class="reveal-on-scroll group flex flex-col rounded-[12px] bg-surface-100 border border-line overflow-hidden transition-colors hover:border-ink/30"
+                  class="reveal-on-scroll group relative flex flex-col rounded-[12px] bg-surface-100 border border-line overflow-hidden transition-colors hover:border-ink/30"
                 >
                   <!-- 4:3 Photo (Design System: zoom 1.03 on hover, clean radius-sm badge) -->
-                  <a href={`/vehiculo/${car.slug}`} class="relative block aspect-[4/3] overflow-hidden bg-surface-200">
+                  <a href={`/vehiculo/${car.slug}`} tabindex="-1" aria-hidden="true" class="relative block aspect-[4/3] overflow-hidden bg-surface-200">
                     <img
                       src={car.image}
                       alt={`${car.brand} ${car.model} ${car.year} ${car.version}`}
@@ -302,7 +302,10 @@ const serializedVehicles = JSON.stringify(VEHICLES);
                       {car.brand}
                     </div>
                     <h3 class="ds-card-title text-ink mt-0.5">
-                      <a href={`/vehiculo/${car.slug}`} class="hover:text-brand-red transition-colors">
+                      <a
+                        href={`/vehiculo/${car.slug}`}
+                        class="hover:text-brand-red transition-colors after:absolute after:inset-0 after:rounded-[12px] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-brand-red"
+                      >
                         {car.model}
                       </a>
                     </h3>
@@ -340,7 +343,7 @@ const serializedVehicles = JSON.stringify(VEHICLES);
                     <div class="mt-4 flex items-center gap-2">
                       <a
                         href={`/vehiculo/${car.slug}`}
-                        class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-line hover:border-ink bg-surface-100 hover:bg-surface-200 py-2.5 px-4 text-xs sm:text-sm font-semibold text-ink transition-colors"
+                        class="relative z-10 flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-line hover:border-ink bg-surface-100 hover:bg-surface-200 py-2.5 px-4 text-xs sm:text-sm font-semibold text-ink transition-colors"
                       >
                         <span>Ver detalle</span>
                         <ArrowRight class="w-3.5 h-3.5 stroke-[1.75]" />
@@ -349,7 +352,7 @@ const serializedVehicles = JSON.stringify(VEHICLES);
                         href={waCar}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex items-center justify-center h-10 w-10 rounded-full bg-whatsapp hover:brightness-95 text-ink shrink-0 transition-all"
+                        class="relative z-10 inline-flex items-center justify-center h-10 w-10 rounded-full bg-whatsapp hover:brightness-95 text-ink shrink-0 transition-all"
                         aria-label={`Consultar ${car.brand} ${car.model} por WhatsApp`}
                         title="Hablar por WhatsApp"
                       >
