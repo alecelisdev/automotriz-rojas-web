@@ -1,13 +1,14 @@
 ---
+import { getVehicles } from '../lib/vehicles';
+
+const vehicles = await getVehicles();
+const counts = new Map<string, number>();
+vehicles.forEach((v) => counts.set(v.brand, (counts.get(v.brand) ?? 0) + 1));
 const brands = [
   { id: 'all', name: 'Todas', sub: 'las marcas', mark: '' },
-  { id: 'Toyota', name: 'Toyota', sub: '', mark: 'TOYOTA' },
-  { id: 'Chevrolet', name: 'Chevrolet', sub: '', mark: 'CHEVROLET' },
-  { id: 'Hyundai', name: 'Hyundai', sub: '', mark: 'HYUNDAI' },
-  { id: 'BMW', name: 'BMW', sub: '', mark: 'BMW' },
-  { id: 'MG', name: 'MG', sub: '', mark: 'MG' },
-  { id: 'RAM', name: 'RAM', sub: '', mark: 'RAM' },
-  { id: 'Suzuki', name: 'Suzuki', sub: '', mark: 'SUZUKI' },
+  ...[...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es'))
+    .map(([name]) => ({ id: name, name, sub: '', mark: name.toUpperCase() })),
 ];
 ---
 

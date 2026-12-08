@@ -19,7 +19,6 @@ import { DEALERSHIP, buildWhatsAppUrl, estimateMonthlyPayment, formatCLP, format
 const VEHICLES = await getVehicles();
 
 const brands = Array.from(new Set(VEHICLES.map((v) => v.brand))).sort();
-const models = Array.from(new Set(VEHICLES.map((v) => v.model))).sort();
 const years = Array.from(new Set(VEHICLES.map((v) => v.year))).sort((a, b) => b - a);
 
 const bodyTypes = [
@@ -119,10 +118,10 @@ const serializedVehicles = JSON.stringify(VEHICLES);
           <span class="block text-xs font-semibold text-ink">Modelo</span>
           <select
             id="f-model"
-            class="w-full rounded-[6px] border border-line bg-surface-100 px-3 py-2 text-sm text-ink focus:outline-none focus:border-ink cursor-pointer"
+            disabled
+            class="w-full rounded-[6px] border border-line bg-surface-100 px-3 py-2 text-sm text-ink focus:outline-none focus:border-ink cursor-pointer disabled:cursor-not-allowed disabled:bg-surface-200 disabled:text-muted"
           >
-            <option value="all">Todos los modelos</option>
-            {models.map((m) => <option value={m}>{m}</option>)}
+            <option value="all">Elige una marca primero</option>
           </select>
         </label>
 
@@ -522,14 +521,91 @@ const serializedVehicles = JSON.stringify(VEHICLES);
     function updateBodyChipStyles() {
       bodyChips.forEach((chip) => {
         const active = (chip.dataset.bodyChip || '') === selectedBody;
+        const unavailable = !active && !!bodyAvailable && !bodyAvailable.has(chip.dataset.bodyChip || '');
+        chip.disabled = unavailable;
         chip.setAttribute('aria-pressed', String(active));
-        chip.className = active
+        chip.className = unavailable
+          ? 'body-chip inline-flex items-center gap-2 rounded-[6px] border border-line bg-surface-100 px-3.5 py-2 text-xs sm:text-sm font-medium text-ink opacity-40 cursor-not-allowed'
+          : active
           ? 'body-chip inline-flex items-center gap-2 rounded-[6px] border border-brand-red bg-surface-100 px-3.5 py-2 text-xs sm:text-sm font-semibold text-brand-red transition-colors cursor-pointer'
           : 'body-chip inline-flex items-center gap-2 rounded-[6px] border border-line bg-surface-100 hover:border-ink/40 px-3.5 py-2 text-xs sm:text-sm font-medium text-ink transition-colors cursor-pointer';
       });
     }
 
+    /* ---------- Filtros sincronizados (marca → modelo → resto) ---------- */
+    type Facet = 'brand' | 'model' | 'body' | 'year' | 'trans' | 'fuel';
+    const FACETS: Facet[] = ['brand', 'model', 'body', 'year', 'trans', 'fuel'];
+    const cardFacets = (c: HTMLElement): Record<Facet, string> => ({
+      brand: c.dataset.brand || '',
+      model: c.dataset.model || '',
+      body: c.dataset.category || '',
+      year: c.dataset.year || '',
+      trans: c.dataset.transmission || '',
+      fuel: c.dataset.fuel || '',
+    });
+    const readFacets = (): Record<Facet, string> => ({
+      brand: fBrand?.value || 'all',
+      model: fModel?.value || 'all',
+      body: selectedBody || 'all',
+      year: fYear?.value || 'all',
+      trans: fTrans?.value || 'all',
+      fuel: fFuel?.value || 'all',
+    });
+    const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+    // ¿La tarjeta cumple todas las selecciones salvo `skip`?
+    const fits = (c: Record<Facet, string>, sel: Record<Facet, string>, skip: Facet) =>
+      FACETS.every((k) => k === skip || sel[k] === 'all' || same(c[k], sel[k]));
+    // Valores disponibles para un filtro, dadas las demás selecciones
+    const available = (k: Facet, sel: Record<Facet, string>) =>
+      new Set(getCards().map(cardFacets).filter((c) => fits(c, sel, k)).map((c) => c[k]));
+
+    function fillSelect(el: HTMLSelectElement | null, allLabel: string, values: string[], selected: string) {
+      if (!el) return;
+      const sig = [allLabel, ...values].join('|');
+      if (el.dataset.sig !== sig) {
+        el.innerHTML = '';
+        el.add(new Option(allLabel, 'all'));
+        values.forEach((v) => el.add(new Option(v, v)));
+        el.dataset.sig = sig;
+      }
+      el.value = values.some((v) => same(v, selected)) ? values.find((v) => same(v, selected))! : 'all';
+    }
+
+    let bodyAvailable: Set<string> | null = null;
+
+    function syncFilterOptions() {
+      let sel = readFacets();
+
+      // Sin marca no hay modelo; con marca, el modelo debe pertenecer a ella
+      // y las demás selecciones que ya no tengan autos se limpian.
+      if (sel.brand === 'all') sel.model = 'all';
+      (['model', 'year', 'trans', 'fuel', 'body'] as Facet[]).forEach((k) => {
+        if (sel[k] !== 'all' && ![...available(k, sel)].some((v) => same(v, sel[k]))) sel[k] = 'all';
+      });
+      if (sel.body === 'all' && selectedBody) {
+        selectedBody = '';
+      }
+
+      const sorted = (k: Facet, numericDesc = false) =>
+        [...available(k, sel)]
+          .filter(Boolean)
+          .sort((a, b) => (numericDesc ? Number(b) - Number(a) : a.localeCompare(b, 'es')));
+
+      if (fModel) {
+        const hasBrand = sel.brand !== 'all';
+        fModel.disabled = !hasBrand;
+        fillSelect(fModel, hasBrand ? 'Todos los modelos' : 'Elige una marca primero', hasBrand ? sorted('model') : [], sel.model);
+      }
+      fillSelect(fYear, 'Todos los años', sorted('year', true), sel.year);
+      fillSelect(fTrans, 'Todas', sorted('trans'), sel.trans);
+      fillSelect(fFuel, 'Todos', sorted('fuel'), sel.fuel);
+
+      bodyAvailable = available('body', sel);
+      updateBodyChipStyles();
+    }
+
     function applyFilters() {
+      syncFilterOptions();
       const brand = fBrand?.value || 'all';
       const model = fModel?.value || 'all';
       const minPrice = Number(fPriceMin?.value || 0);
