@@ -2,7 +2,7 @@
 // los datos de src/data/vehicles.ts subiendo las fotos de public/images/vehicles.
 //
 //   DIRECTUS_URL=http://localhost:8055 DIRECTUS_ADMIN_EMAIL=... DIRECTUS_ADMIN_PASSWORD=... \
-//   npx tsx scripts/directus-setup.mjs [--seed]
+//   pnpm dlx tsx scripts/directus-setup.mjs [--seed]
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
