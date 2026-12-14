@@ -18,7 +18,7 @@ Y ajusta `PUBLIC_URL` y `CORS_ORIGIN` en `.env`.
 ```bash
 DIRECTUS_URL=https://cms.automotrizrojas.cl \
 DIRECTUS_ADMIN_EMAIL=... DIRECTUS_ADMIN_PASSWORD=... \
-npx tsx scripts/directus-setup.mjs --seed
+pnpm dlx tsx scripts/directus-setup.mjs --seed
 ```
 Crea `vehicles`, abre lectura pública solo para `status = published` y sube los 8 autos con sus fotos. Es idempotente.
 
